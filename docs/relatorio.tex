@@ -65,7 +65,7 @@
 
 \textbf{Nome da aplicação:} \resposta{Nome}{Quorum --- Controle de Faltas e Notas Acadêmicas (Local-First)}\par
 \textbf{Código-fonte / repositório:} \resposta{Link}{\url{https://github.com/VitorSotto/quorum}}\par
-\textbf{Demo Web (Vercel):} \resposta{Demo}{\url{https://quorum-green-zeta.vercel.app} (produção ativa, HTTP 200 em \texttt{/} e \texttt{/app/}; domínio customizado \url{https://quorum.vitorsotto.com} vinculado ao projeto aguardando apontamento DNS \texttt{CNAME})}\par
+\textbf{Demo Web (Vercel):} \resposta{Demo}{\url{https://quorum.vitorsotto.com} (produção ativa com HTTPS, HTTP 200 OK verificado em \texttt{/} e \texttt{/app/})}\par
 \textbf{Instaladores Desktop (GitHub Releases):} \resposta{Releases}{\url{https://github.com/VitorSotto/quorum/releases/tag/v0.1.0} (Windows MSI/NSIS PT-BR, macOS Apple Silicon DMG e Linux DEB/RPM/AppImage)}\par
 \textbf{Arquivos e evidências complementares:} \resposta{Evidencias}{\texttt{PROJETO.md} (especificação e arquitetura), \texttt{DEVLOG.md} (diário factual e tabela \texttt{T01}--\texttt{T23}), \texttt{README.md} (instalação, execução e roteiro), \texttt{design-system/quorum/MASTER.md} (diretriz visual), \texttt{.github/workflows/\{ci,release\}.yml} (CI/CD multi-SO), \texttt{vercel.json}, 9 suites Vitest (66 testes) e 6 testes nativos em Rust (\texttt{cargo test}).}
 
@@ -289,7 +289,7 @@ T15 & RF09, RF10, RF11 & \texttt{export\_all} (transação única \texttt{Deferr
 T16 & RF12, RNF04 & Build estático \texttt{pnpm build} e navegação real em navegador sobre \texttt{out/} (\texttt{/} e \texttt{/app}) após auditoria de 16 pontos. & Esperado: \texttt{out/index.html} e \texttt{out/app/index.html} gerados, 0 erros de console, rótulos corretos nos selects e sem overflow/glare. Observado: build em 3,6s, 2/2 rotas exportadas, 0 erros. & Passou \\\midrule
 T17 & RF10--RF12, RNF01, RNF02 & Build release \texttt{pnpm tauri build}, auditoria PE (\texttt{dumpbin}) e inspeção ao vivo de \texttt{quorum.exe} via WebView2 CDP. & Esperado: 0 DLLs externas de SQLite/MSVC, abertura em \texttt{/app/}, CSP ativo, 0 requisições externas, IPC SQLite real, download JSON em \texttt{Downloads} e instaladores PT-BR. Observado: \texttt{quorum.exe} (10,71 MB), MSI \texttt{pt-BR} (4,24 MiB) e NSIS (3,16 MiB) validados com 0 erros. & Passou \\\midrule
 T18 & RF08 & Simulador multi-pendentes: \texttt{simulateMultiGoalUniform} e \texttt{simulateGoalWithHypotheticals} (nota hipotética válida \texttt{P2=8} e inválida \texttt{P2=12}). & Esperado: meta uniforme \texttt{6,86}, meta condicional \texttt{6,67} e rejeição \texttt{INVALID\_GRADE\_VALUE}. Observado: 8/8 testes em \texttt{simulator.test.ts} (66/66 Vitest). & Passou \\\midrule
-T19 & RF12, RNF06 & CI Multi-SO (\texttt{ci.yml}), Release Multi-SO (\texttt{release.yml} tag \texttt{v0.1.0}) e Deploy Produção Vercel (\texttt{vercel --prod}). & Esperado: CI verde nos 3 SOs, 7 instaladores publicados em Releases e rotas \texttt{/} e \texttt{/app/} respondendo 200 OK. Observado: CI \texttt{\#50164307866} (sucesso), Release \texttt{\#50164309696} (7 artefatos Windows/macOS/Linux) e \url{https://quorum-green-zeta.vercel.app} (HTTP 200). & Passou \\
+T19 & RF12, RNF06 & CI Multi-SO (\texttt{ci.yml}), Release Multi-SO (\texttt{release.yml} tag \texttt{v0.1.0}) e Deploy Produção Vercel (\url{https://quorum.vitorsotto.com}). & Esperado: CI verde nos 3 SOs, 7 instaladores públicos em Releases e rotas \texttt{/} e \texttt{/app/} respondendo 200 OK. Observado: CI \texttt{\#50164307866} (sucesso), Release \texttt{\#50164309696} (7 artefatos Windows/macOS/Linux, \texttt{releases/latest} $\to$ 302) e \url{https://quorum.vitorsotto.com} (HTTP 200 OK em \texttt{/} e \texttt{/app/}). & Passou \\
 \bottomrule\end{xltabular}}
 
 \vspace{0.5cm}
@@ -315,7 +315,7 @@ pnpm build\\
 \# \$env:CARGO\_TARGET\_DIR = "D:\textbackslash quorum-cargo-target"\\
 pnpm tauri build
 \end{promptbloco}
-A Demo Web já está publicada em produção na Vercel em \url{https://quorum-green-zeta.vercel.app} (com \texttt{NEXT\_PUBLIC\_DOWNLOAD\_URL} apontando para \url{https://github.com/VitorSotto/quorum/releases/latest} e deploy contínuo conectado ao branch \texttt{main}), tendo o domínio customizado \url{https://quorum.vitorsotto.com} vinculado ao projeto aguardando o apontamento DNS (\texttt{CNAME}).\par
+A Demo Web está publicada em produção na Vercel em \url{https://quorum.vitorsotto.com} (com HTTPS ativo, \texttt{NEXT\_PUBLIC\_DOWNLOAD\_URL} apontando para \url{https://github.com/VitorSotto/quorum/releases/latest} e deploy contínuo conectado ao branch \texttt{main}).\par
 
 \textbf{Roteiro de demonstração:}\par
 \resposta{Roteiro}{\begin{enumerate}
@@ -327,7 +327,7 @@ A Demo Web já está publicada em produção na Vercel em \url{https://quorum-gr
 \end{enumerate}}\par
 
 \textbf{Avaliação do resultado entregue:}\par
-\resposta{Avaliacao}{Todos os 12 requisitos funcionais (\texttt{RF01}--\texttt{RF12}) e 6 requisitos não funcionais (\texttt{RNF01}--\texttt{RNF06}) foram implementados e confirmados por execução real: 66 testes Vitest, 6 testes Rust, CI multi-SO verde (Ubuntu, macOS, Windows), Release \texttt{v0.1.0} com 7 instaladores nativos publicados no GitHub, auditoria ao vivo de \texttt{quorum.exe} e Demo Web em produção na Vercel (\url{https://quorum-green-zeta.vercel.app}, HTTP 200 em \texttt{/} e \texttt{/app/}). Resta apenas o apontamento DNS \texttt{CNAME} no registrador para ativar o subdomínio customizado \url{https://quorum.vitorsotto.com}.}
+\resposta{Avaliacao}{Todos os 12 requisitos funcionais (\texttt{RF01}--\texttt{RF12}) e 6 requisitos não funcionais (\texttt{RNF01}--\texttt{RNF06}) foram implementados e confirmados por execução real: 66 testes Vitest, 6 testes Rust, CI multi-SO verde (Ubuntu, macOS, Windows), Release pública \texttt{v0.1.0} com 7 instaladores nativos no GitHub, auditoria ao vivo de \texttt{quorum.exe} e Demo Web em produção em \url{https://quorum.vitorsotto.com} (HTTP 200 OK em \texttt{/} e \texttt{/app/}).}
 
 \section{Dificuldades, decisões, refinamentos e limitações}
 \textbf{Principais dificuldades e decisões:}\par
@@ -349,7 +349,6 @@ A Demo Web já está publicada em produção na Vercel em \url{https://quorum-gr
   \item \textbf{Sem sincronização automática multi-dispositivo:} por decisão de escopo (zero backend em nuvem), a transferência entre dispositivos ocorre manualmente via backup JSON (\texttt{RF10}).
   \item \textbf{Assinatura digital de binários (\textit{Code Signing}):} os instaladores Windows, macOS e Linux publicados em GitHub Releases (\texttt{v0.1.0}) não possuem certificados comerciais pagos (EV / Apple Developer ID), podendo exibir avisos padrão do SmartScreen/Gatekeeper na primeira abertura.
   \item \textbf{Feriados locais/acadêmicos:} feriados nacionais são calculados automaticamente offline, mas recessos específicos de cada universidade exigem cadastro manual na tela de Feriados.
-  \item \textbf{Propagação DNS do subdomínio customizado:} a Demo Web já opera em \url{https://quorum-green-zeta.vercel.app}; o domínio \url{https://quorum.vitorsotto.com} está vinculado na Vercel e depende apenas da criação do registro \texttt{CNAME} no provedor DNS.
 \end{itemize}}
 
 \section{Discussão ética e responsabilidade técnica}

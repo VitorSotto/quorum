@@ -94,7 +94,7 @@ pnpm tauri build
 > pnpm tauri build
 > ```
 
-> **Demo Web em produção (Vercel):** [https://quorum-green-zeta.vercel.app](https://quorum-green-zeta.vercel.app) (domínio customizado vinculado: `https://quorum.vitorsotto.com`)  
+> **Demo Web em produção (Vercel):** [https://quorum.vitorsotto.com](https://quorum.vitorsotto.com)  
 > **Instaladores Desktop Multi-SO (GitHub Releases):** [https://github.com/VitorSotto/quorum/releases/latest](https://github.com/VitorSotto/quorum/releases/latest) (Windows `.msi`/`.exe` PT-BR, macOS Apple Silicon `.dmg`, Linux `.deb`/`.rpm`/`.AppImage`)
 
 > **Link de Download na Landing Page (opcional):** defina `NEXT_PUBLIC_DOWNLOAD_URL` no ambiente de build (configurado na Vercel para `https://github.com/VitorSotto/quorum/releases/latest`); quando omitida, a seção de download orienta o build local via `pnpm tauri build`.

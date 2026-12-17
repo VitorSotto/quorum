@@ -166,7 +166,7 @@ Uma revisão independente da branch inteira (leitura de `src/core/`, `src/reposi
 - **CI Multi-SO e GitHub Releases (`632fdd6`, tag `v0.1.0`):**
   - `.github/workflows/ci.yml`: executado com sucesso em `#50164307866` (`5m 31s` — TypeScript/Vitest/Static Export + `cargo test` em Ubuntu, macOS e Windows).
   - `.github/workflows/release.yml`: executado com sucesso em `#50164309696` sobre a tag `v0.1.0`, publicando 7 artefatos em `https://github.com/VitorSotto/quorum/releases/tag/v0.1.0`: `Quorum_0.1.0_x64_pt-BR.msi` (`4.25 MiB`), `Quorum_0.1.0_x64-setup.exe` (`3.16 MiB`), `Quorum_0.1.0_aarch64.dmg` (`4.12 MiB`), `Quorum_aarch64.app.tar.gz`, `Quorum_0.1.0_amd64.deb`, `Quorum-0.1.0-1.x86_64.rpm` e `Quorum_0.1.0_amd64.AppImage`.
-- **Deploy Contínuo na Vercel (`vercel.json`):** projeto `vitorsottos-projects/quorum` criado, conectado ao GitHub com `NEXT_PUBLIC_DOWNLOAD_URL=https://github.com/VitorSotto/quorum/releases/latest`, deploy em produção ativo em `https://quorum-green-zeta.vercel.app` (`200 OK` em `/` e `/app/`) e domínio `quorum.vitorsotto.com` vinculado (aguardando apontamento DNS CNAME).
+- **Deploy Contínuo na Vercel (`vercel.json`):** projeto `vitorsottos-projects/quorum` criado, conectado ao GitHub com `NEXT_PUBLIC_DOWNLOAD_URL=https://github.com/VitorSotto/quorum/releases/latest`, publicado e verificado em produção com HTTPS ativo em `https://quorum.vitorsotto.com` (`HTTP 200 OK` em `/` e `/app/`). Repositório GitHub público com `releases/latest` redirecionando (`302`) para `v0.1.0`.
 
 ---
 
@@ -196,7 +196,7 @@ Uma revisão independente da branch inteira (leitura de `src/core/`, `src/reposi
 | T20 | RF12, RNF06 | Build completo de produção Web (`pnpm build`) + Desktop Windows (`pnpm tauri build`) | Esperado: `out/index.html`, `out/app/index.html` e instaladores Windows gerados sem erros. Observado: Static Export em `3.9s` + `quorum.exe`, `.msi` (`4.23 MiB`) e `.exe` NSIS (`3.16 MiB`) gerados com código `0`. | Passou |
 | T21 | RF10/RF11, RNF01/RNF02 | Auditoria ao vivo de `quorum.exe` (PE `dumpbin`, WebView2 CDP, IPC SQLite, CSP, download JSON em `Downloads`, `PRAGMA busy_timeout=5000` / WAL e instaladores PT-BR) | Esperado: 0 DLLs externas (`sqlite3`/`vcruntime`), 0 erros de console/CSP/rede, 0 requisições externas, download funcional e `cargo test` 6/6. Observado: tudo validado e `Quorum_0.1.0_x64_pt-BR.msi` (`4.24 MiB`) + NSIS (`3.16 MiB`) gerados com código `0`. | Passou |
 | T22 | RF08 | Simulador de Meta com 2+ variáveis pendentes (`simulateMultiGoalUniform` + `simulateGoalWithHypotheticals` com nota hipotética válida e fora de `[0, maxGrade]`) | Esperado: meta uniforme `6.86`, meta condicional `6.67` com `P2=8` e rejeição `INVALID_GRADE_VALUE` para `P2=12`. Observado: 8/8 testes passaram em `simulator.test.ts` (total 66/66 Vitest). | Passou |
-| T23 | RF12, RNF06 | Execução de CI Multi-SO (`ci.yml`), Release Multi-SO (`release.yml` tag `v0.1.0`) e Deploy de Produção na Vercel (`vercel --prod`) | Esperado: CI verde nos 3 SOs, 7 instaladores publicados em GitHub Releases e rotas `/` e `/app/` respondendo `200 OK` na Vercel. Observado: CI `#50164307866` (`success`), Release `#50164309696` (Windows/macOS/Linux publicados) e `https://quorum-green-zeta.vercel.app` (`200 OK` em `/` e `/app/`). | Passou |
+| T23 | RF12, RNF06 | Execução de CI Multi-SO (`ci.yml`), Release Multi-SO (`release.yml` tag `v0.1.0`) e Deploy de Produção na Vercel (`quorum.vitorsotto.com`) | Esperado: CI verde nos 3 SOs, 7 instaladores publicados em GitHub Releases público e rotas `/` e `/app/` respondendo `200 OK`. Observado: CI `#50164307866` (`success`), Release `#50164309696` (`302` → `v0.1.0`) e `https://quorum.vitorsotto.com` (`HTTP 200 OK` em `/` e `/app/`). | Passou |
 
 ---
 
@@ -212,7 +212,6 @@ Uma revisão independente da branch inteira (leitura de `src/core/`, `src/reposi
 - **Ausência de sincronização multi-dispositivo automática:** por decisão de escopo (zero nuvem/login), a transferência entre dispositivos ocorre manualmente via exportação/importação de backup JSON (`RF10`).
 - **Assinatura digital de binários (Code Signing):** os instaladores nativos de Windows, macOS e Linux publicados em GitHub Releases (`v0.1.0`) não são assinados com certificados pagos (EV/Apple Developer ID), podendo exibir avisos padrão do SmartScreen/Gatekeeper na primeira abertura.
 - **Feriados municipais e calendários universitários específicos:** feriados nacionais são calculados automaticamente offline, mas feriados locais/recessos específicos de cada universidade exigem cadastro manual na tela de Feriados.
-- **Propagação DNS do domínio customizado:** o deploy de produção já responde `200 OK` em `https://quorum-green-zeta.vercel.app`; o domínio `quorum.vitorsotto.com` foi vinculado ao projeto na Vercel e aguarda apontamento do registro DNS `CNAME`.
 
 ### Discussão Ética e Responsabilidade Técnica (Seção 12)
 - **Privacidade por padrão (*local-first*):** dados acadêmicos (notas, faltas, observações médicas ou pessoais) nunca saem do dispositivo do estudante; não há telemetria, rastreadores, contas ou banco remoto, eliminando riscos de vazamento em nuvem.
