@@ -12,7 +12,17 @@ import {
 
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const IDENTIFIER_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
-const RESERVED_SET = new Set<string>(RESERVED_IDENTIFIERS);
+const RESERVED_SET = new Set<string>([
+  ...RESERVED_IDENTIFIERS,
+  "__proto__",
+  "constructor",
+  "prototype",
+]);
+const VALID_GRADING_MODES = new Set<string>([
+  "guided_arithmetic",
+  "guided_weighted",
+  "formula",
+]);
 
 export function isValidIsoDate(value: string): boolean {
   const match = ISO_DATE_RE.exec(value);
@@ -65,6 +75,11 @@ export function validateSemester(semester: Semester): Result<Semester> {
 
   const seenDates = new Set<string>();
   for (const holiday of semester.holidays) {
+    if (!holiday || typeof holiday !== "object" || typeof holiday.date !== "string") {
+      return err("INVALID_HOLIDAY", "Registro de feriado inválido.", {
+        field: "holidays",
+      });
+    }
     if (!isValidIsoDate(holiday.date)) {
       return err(
         "INVALID_HOLIDAY",
@@ -72,7 +87,7 @@ export function validateSemester(semester: Semester): Result<Semester> {
         { field: "holidays" },
       );
     }
-    if (!holiday.name || !holiday.name.trim()) {
+    if (typeof holiday.name !== "string" || !holiday.name.trim()) {
       return err("INVALID_HOLIDAY", "Nome do feriado é obrigatório.", {
         field: "holidays",
       });
@@ -135,6 +150,11 @@ export function validateSubject(
 
   const seenWeekdays = new Set<number>();
   for (const meeting of subject.schedule) {
+    if (!meeting || typeof meeting !== "object") {
+      return err("INVALID_SCHEDULE", "Registro de horário semanal inválido.", {
+        field: "schedule",
+      });
+    }
     if (
       !Number.isInteger(meeting.weekday) ||
       meeting.weekday < 0 ||
@@ -207,6 +227,12 @@ export function validateSubject(
   } else {
     return err("INVALID_WORKLOAD", "Modo de carga horária inválido.", {
       field: "workloadMode",
+    });
+  }
+
+  if (!VALID_GRADING_MODES.has(subject.gradingMode)) {
+    return err("INVALID_WORKLOAD", "Modo de cálculo de notas inválido.", {
+      field: "gradingMode",
     });
   }
 

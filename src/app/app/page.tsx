@@ -179,17 +179,31 @@ function QuorumWorkspace() {
   const sidebarContent = (
     <div className="flex h-full flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <Link href="/" className="flex items-center gap-2.5">
-          <BrandMark />
-          <div className="flex flex-col">
-            <span className="font-heading text-lg font-bold leading-none">
-              Quorum
-            </span>
-            <span className="text-[11px] text-muted-foreground">
-              Faltas &amp; Notas
-            </span>
+        {runtimeTarget === "tauri" ? (
+          <div className="flex items-center gap-2.5">
+            <BrandMark />
+            <div className="flex flex-col">
+              <span className="font-heading text-lg font-bold leading-none">
+                Quorum
+              </span>
+              <span className="text-[11px] text-muted-foreground">
+                Faltas &amp; Notas
+              </span>
+            </div>
           </div>
-        </Link>
+        ) : (
+          <Link href="/" className="flex items-center gap-2.5">
+            <BrandMark />
+            <div className="flex flex-col">
+              <span className="font-heading text-lg font-bold leading-none">
+                Quorum
+              </span>
+              <span className="text-[11px] text-muted-foreground">
+                Faltas &amp; Notas
+              </span>
+            </div>
+          </Link>
+        )}
         <ThemeToggle />
       </div>
 
@@ -337,13 +351,15 @@ function QuorumWorkspace() {
             <HardDriveIcon className="size-3.5 text-primary" aria-hidden="true" />
             {runtimeTarget === "tauri" ? "Desktop · SQLite" : "Web · IndexedDB"}
           </span>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 hover:text-foreground"
-          >
-            <HomeIcon className="size-3.5" aria-hidden="true" />
-            Início
-          </Link>
+          {runtimeTarget !== "tauri" ? (
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 hover:text-foreground"
+            >
+              <HomeIcon className="size-3.5" aria-hidden="true" />
+              Início
+            </Link>
+          ) : null}
         </div>
       </div>
     </div>
@@ -438,8 +454,12 @@ function QuorumWorkspace() {
                 <Button
                   type="button"
                   onClick={async () => {
-                    await loadDemoData();
-                    toast.success("Semestre de demonstração 2026/2 carregado.");
+                    try {
+                      await loadDemoData();
+                      toast.success("Semestre de demonstração 2026/2 carregado.");
+                    } catch {
+                      // erro já reportado via toast em useQuorum
+                    }
                   }}
                   className="cursor-pointer"
                 >
@@ -531,12 +551,20 @@ function QuorumWorkspace() {
                 </Card>
 
                 <Card
+                  role={kpis.priorityGoal ? "button" : undefined}
+                  tabIndex={kpis.priorityGoal ? 0 : undefined}
                   onClick={() => {
                     if (kpis.priorityGoal) {
                       setSelectedSubjectId(kpis.priorityGoal.subjectId);
                     }
                   }}
-                  className={`rounded-2xl border-highlight-border bg-highlight-surface text-highlight-foreground ${
+                  onKeyDown={(e) => {
+                    if (kpis.priorityGoal && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      setSelectedSubjectId(kpis.priorityGoal.subjectId);
+                    }
+                  }}
+                  className={`rounded-2xl border-highlight-border bg-highlight-surface text-highlight-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     kpis.priorityGoal ? "cursor-pointer transition-opacity hover:opacity-95" : ""
                   }`}
                 >

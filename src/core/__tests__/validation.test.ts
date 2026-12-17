@@ -236,6 +236,10 @@ describe("validateGradeVariable", () => {
     expect(reserved.ok).toBe(false);
     if (!reserved.ok) expect(reserved.error.code).toBe("INVALID_VARIABLE_NAME");
 
+    const proto = validateGradeVariable({ ...p1, id: "var-2", name: "__proto__" }, []);
+    expect(proto.ok).toBe(false);
+    if (!proto.ok) expect(proto.error.code).toBe("INVALID_VARIABLE_NAME");
+
     const dup = validateGradeVariable({ ...p1, id: "var-2", name: "p1" }, [p1]);
     expect(dup.ok).toBe(false);
     if (!dup.ok) expect(dup.error.code).toBe("DUPLICATE_VARIABLE");

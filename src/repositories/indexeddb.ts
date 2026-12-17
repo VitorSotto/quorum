@@ -75,13 +75,27 @@ export function createIndexedDbRepository(
 
     async saveSemester(semester: Semester): Promise<void> {
       const db = await getDb();
-      await db.put("semesters", semester);
+      const tx = db.transaction("semesters", "readwrite");
+      if (semester.isActive) {
+        const all = await tx.store.getAll();
+        for (const existing of all) {
+          if (existing.id !== semester.id && existing.isActive) {
+            await tx.store.put({ ...existing, isActive: false });
+          }
+        }
+      }
+      await tx.store.put(semester);
+      await tx.done;
     },
 
     async setActiveSemester(semesterId: string): Promise<void> {
       const db = await getDb();
       const tx = db.transaction("semesters", "readwrite");
       const all = await tx.store.getAll();
+      if (!all.some((s) => s.id === semesterId)) {
+        await tx.done;
+        return;
+      }
       for (const sem of all) {
         const shouldBeActive = sem.id === semesterId;
         if (sem.isActive !== shouldBeActive) {

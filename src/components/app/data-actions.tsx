@@ -24,9 +24,13 @@ export function DataActions({ compact = false }: { compact?: boolean }) {
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
   const runSeed = async () => {
-    await loadDemoData();
-    setConfirmDemoOpen(false);
-    toast.success("Dados de demonstração (2026/2) carregados.");
+    try {
+      await loadDemoData();
+      setConfirmDemoOpen(false);
+      toast.success("Dados de demonstração (2026/2) carregados.");
+    } catch {
+      // erro já reportado pelo toast em useQuorum
+    }
   };
 
   const handleDemoClick = () => {
@@ -38,30 +42,44 @@ export function DataActions({ compact = false }: { compact?: boolean }) {
   };
 
   const handleExport = async () => {
-    const json = await exportBackupJson();
-    const blob = new Blob([json], { type: "application/json;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `quorum-backup-${todayIsoLocal()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Backup JSON exportado com sucesso.");
+    try {
+      const json = await exportBackupJson();
+      const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `quorum-backup-${todayIsoLocal()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast.success("Backup JSON exportado com sucesso.");
+    } catch (error) {
+      toast.error(
+        `Erro ao exportar backup: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
   };
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    const text = await file.text();
-    const res = await importBackupJson(text);
-    if (!res.ok) {
-      toast.error(`Backup inválido: ${res.error.message}`);
-      return;
+    try {
+      const text = await file.text();
+      const res = await importBackupJson(text);
+      if (!res.ok) {
+        toast.error(`Backup inválido: ${res.error.message}`);
+        return;
+      }
+      toast.success(
+        `Backup restaurado (${plural(res.value.data.semesters.length, "semestre", "semestres")}, ${plural(res.value.data.subjects.length, "disciplina", "disciplinas")}).`,
+      );
+    } catch (error) {
+      toast.error(
+        `Erro ao ler arquivo de backup: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
-    toast.success(
-      `Backup restaurado (${plural(res.value.data.semesters.length, "semestre", "semestres")}, ${plural(res.value.data.subjects.length, "disciplina", "disciplinas")}).`,
-    );
   };
 
   return (

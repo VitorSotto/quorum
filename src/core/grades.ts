@@ -118,8 +118,8 @@ export function calculateGrades(
     referencedVariables.map((name) => name.toLowerCase()),
   );
 
-  const currentEnv: Record<string, number> = {};
-  const maxEnv: Record<string, number> = {};
+  const currentEnv: Record<string, number> = Object.create(null);
+  const maxEnv: Record<string, number> = Object.create(null);
   for (const v of variables) {
     currentEnv[v.name] = v.score ?? 0;
     maxEnv[v.name] = v.score ?? v.maxGrade;

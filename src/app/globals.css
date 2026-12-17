@@ -92,10 +92,10 @@
   --status-danger-surface: #fef2f2;
   --status-danger-border: #fecaca;
 
-  --highlight-surface: #059669;
+  --highlight-surface: #047857;
   --highlight-foreground: #ffffff;
-  --highlight-muted: rgba(255, 255, 255, 0.85);
-  --highlight-border: #047857;
+  --highlight-muted: rgba(255, 255, 255, 0.9);
+  --highlight-border: #065f46;
   --highlight-accent: #ffffff;
 
   --radius: 0.75rem;

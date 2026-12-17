@@ -72,13 +72,13 @@ class Parser {
       );
     }
 
-    let leftRes = this.parseTerm(depth + 1);
+    let leftRes = this.parseTerm(depth);
     if (!leftRes.ok) return leftRes;
     let left = leftRes.value;
 
     while (this.peek().type === "PLUS" || this.peek().type === "MINUS") {
       const opTok = this.advance();
-      const rightRes = this.parseTerm(depth + 1);
+      const rightRes = this.parseTerm(depth);
       if (!rightRes.ok) return rightRes;
       left = {
         type: "binary",
@@ -101,13 +101,13 @@ class Parser {
       );
     }
 
-    let leftRes = this.parseUnary(depth + 1);
+    let leftRes = this.parseUnary(depth);
     if (!leftRes.ok) return leftRes;
     let left = leftRes.value;
 
     while (this.peek().type === "STAR" || this.peek().type === "SLASH") {
       const opTok = this.advance();
-      const rightRes = this.parseUnary(depth + 1);
+      const rightRes = this.parseUnary(depth);
       if (!rightRes.ok) return rightRes;
       left = {
         type: "binary",
@@ -142,7 +142,7 @@ class Parser {
       });
     }
 
-    return this.parsePrimary(depth + 1);
+    return this.parsePrimary(depth);
   }
 
   private parsePrimary(depth: number): Result<FormulaAst> {
@@ -170,7 +170,7 @@ class Parser {
     if (tok.type === "IDENT") {
       this.advance();
       if (this.peek().type === "LPAREN") {
-        return this.parseCall(tok, depth + 1);
+        return this.parseCall(tok, depth);
       }
       return ok({ type: "variable", name: tok.value, position: tok.position });
     }

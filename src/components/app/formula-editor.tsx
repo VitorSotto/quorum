@@ -55,7 +55,7 @@ export function FormulaEditor({ subject, variables }: FormulaEditorProps) {
     if (isEmpty) return null;
     const parsed = parseFormula(draft);
     if (!parsed.ok) return parsed;
-    const env: Record<string, number> = {};
+    const env: Record<string, number> = Object.create(null);
     for (const v of variables) env[v.name] = v.score ?? 0;
     return evaluateAst(parsed.value, env);
   }, [draft, isEmpty, variables]);

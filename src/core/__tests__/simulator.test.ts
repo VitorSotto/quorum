@@ -157,4 +157,17 @@ describe("simulateGoal", () => {
     ]);
     expect(many.ok && many.value.status).toBe("multiplas_pendentes");
   });
+
+  it("returns UNKNOWN_VARIABLE when formula references an unregistered variable instead of sem_pendentes", () => {
+    const formulaSub: Subject = {
+      ...baseSubject,
+      gradingMode: "formula",
+      formula: "0.5 * P1 + 0.5 * P2",
+    };
+    const res = simulateGoal(formulaSub, [makeVar("P1", 8)]);
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.error.code).toBe("UNKNOWN_VARIABLE");
+    }
+  });
 });

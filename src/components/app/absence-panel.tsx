@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { calculateAttendance } from "@/core/attendance";
 import { getWeekday, inspectAbsenceDate } from "@/core/calendar";
 import type { Absence, Semester, Subject } from "@/core/types";
+import { isValidIsoDate } from "@/core/validation";
 import { useQuorum } from "@/hooks/use-quorum";
 import {
   WEEKDAY_SHORT,
@@ -66,7 +67,7 @@ export function AbsencePanel({
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
   const inspection = React.useMemo(() => {
-    if (!date || date.length !== 10) return null;
+    if (!isValidIsoDate(date)) return null;
     try {
       return inspectAbsenceDate(date, semester, subject);
     } catch {
@@ -76,7 +77,7 @@ export function AbsencePanel({
 
   const handleDateChange = (nextDate: string) => {
     setDate(nextDate);
-    if (!editingId && nextDate.length === 10) {
+    if (!editingId && isValidIsoDate(nextDate)) {
       const info = inspectAbsenceDate(nextDate, semester, subject);
       setClassesMissed(String(info.suggestedClasses));
     }
@@ -140,7 +141,7 @@ export function AbsencePanel({
 
   const handleDelete = async (id: string) => {
     await deleteAbsence(id);
-    if (editingId === id) setEditingId(null);
+    if (editingId === id) resetForm();
     toast.success("Falta removida.");
   };
 

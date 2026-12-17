@@ -23,6 +23,10 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+function isOptionalString(value: unknown): value is string | undefined {
+  return value === undefined || typeof value === "string";
+}
+
 export function serializeBackup(
   data: BackupPayloadV1["data"],
   exportedAt = new Date().toISOString(),
@@ -68,17 +72,39 @@ export function validateBackupPayload(
   }
 
   const semesterById = new Map<string, Semester>();
+  let activeSemesterCount = 0;
   for (const item of semesters) {
     if (
       !isRecord(item) ||
       !isNonEmptyString(item.id) ||
       typeof item.name !== "string" ||
+      !isOptionalString(item.startDate) ||
+      !isOptionalString(item.endDate) ||
       typeof item.isActive !== "boolean" ||
       !Array.isArray(item.holidays) ||
       !isNonEmptyString(item.createdAt) ||
       !isNonEmptyString(item.updatedAt)
     ) {
       return err("INVALID_BACKUP_SCHEMA", "Registro de semestre malformado no backup.");
+    }
+    for (const h of item.holidays) {
+      if (
+        !isRecord(h) ||
+        typeof h.date !== "string" ||
+        typeof h.name !== "string" ||
+        (h.source !== "national" && h.source !== "custom")
+      ) {
+        return err("INVALID_BACKUP_SCHEMA", "Registro de feriado malformado no backup.");
+      }
+    }
+    if (item.isActive) {
+      activeSemesterCount += 1;
+      if (activeSemesterCount > 1) {
+        return err(
+          "INVALID_BACKUP_SCHEMA",
+          "O backup contém mais de um semestre ativo simultaneamente.",
+        );
+      }
     }
     if (semesterById.has(item.id)) {
       return err("INVALID_BACKUP_SCHEMA", `ID de semestre duplicado: "${item.id}".`);
@@ -98,11 +124,32 @@ export function validateBackupPayload(
       !isNonEmptyString(item.id) ||
       !isNonEmptyString(item.semesterId) ||
       typeof item.name !== "string" ||
+      !isOptionalString(item.code) ||
+      typeof item.workloadMode !== "string" ||
+      typeof item.totalHours !== "number" ||
+      !Number.isFinite(item.totalHours) ||
+      typeof item.hoursPerClass !== "number" ||
+      typeof item.minAttendancePct !== "number" ||
+      typeof item.passingGrade !== "number" ||
+      typeof item.gradingMode !== "string" ||
+      !isOptionalString(item.formula) ||
       !Array.isArray(item.schedule) ||
       !isNonEmptyString(item.createdAt) ||
       !isNonEmptyString(item.updatedAt)
     ) {
       return err("INVALID_BACKUP_SCHEMA", "Registro de disciplina malformado no backup.");
+    }
+    for (const m of item.schedule) {
+      if (
+        !isRecord(m) ||
+        typeof m.weekday !== "number" ||
+        typeof m.classesCount !== "number"
+      ) {
+        return err(
+          "INVALID_BACKUP_SCHEMA",
+          "Registro de grade semanal malformado no backup.",
+        );
+      }
     }
     if (subjectById.has(item.id)) {
       return err("INVALID_BACKUP_SCHEMA", `ID de disciplina duplicado: "${item.id}".`);
@@ -130,6 +177,7 @@ export function validateBackupPayload(
       !isNonEmptyString(item.subjectId) ||
       typeof item.date !== "string" ||
       typeof item.classesMissed !== "number" ||
+      !isOptionalString(item.note) ||
       !isNonEmptyString(item.createdAt)
     ) {
       return err("INVALID_BACKUP_SCHEMA", "Registro de falta malformado no backup.");
@@ -163,7 +211,8 @@ export function validateBackupPayload(
       typeof item.maxGrade !== "number" ||
       typeof item.weight !== "number" ||
       (item.score !== null && typeof item.score !== "number") ||
-      typeof item.sortOrder !== "number"
+      typeof item.sortOrder !== "number" ||
+      !Number.isInteger(item.sortOrder)
     ) {
       return err(
         "INVALID_BACKUP_SCHEMA",

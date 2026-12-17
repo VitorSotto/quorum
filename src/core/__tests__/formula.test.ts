@@ -144,6 +144,12 @@ describe("safe formula engine", () => {
     expect(tooDeep.ok).toBe(false);
     if (!tooDeep.ok) expect(tooDeep.error.code).toBe("EXPRESSION_TOO_COMPLEX");
 
+    // 10 nested parentheses / calls are well within MAX_AST_DEPTH (32)
+    const tenDeep = evaluateFormula("(".repeat(10) + "P1 + 1" + ")".repeat(10), {
+      P1: 5,
+    });
+    expect(tenDeep).toEqual({ ok: true, value: 6 });
+
     const tooManyArgs = parseFormula(`avg(${Array(33).fill("1").join(", ")})`);
     expect(tooManyArgs.ok).toBe(false);
     if (!tooManyArgs.ok) expect(tooManyArgs.error.code).toBe("EXPRESSION_TOO_COMPLEX");

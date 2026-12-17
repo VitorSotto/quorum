@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { toast } from "sonner";
 import { parseBackupJson, serializeBackup } from "@/core/backup";
 import { createDemoSeed } from "@/core/seed";
 import {
@@ -65,6 +66,7 @@ export function QuorumProvider({ children }: { children: React.ReactNode }) {
     React.useState<RuntimeTarget>("web");
   const [isLoading, setIsLoading] = React.useState(true);
   const [storageError, setStorageError] = React.useState<string | null>(null);
+  const refreshSeqRef = React.useRef(0);
 
   const activeSemester = React.useMemo(() => {
     if (semesters.length === 0) return null;
@@ -72,10 +74,12 @@ export function QuorumProvider({ children }: { children: React.ReactNode }) {
   }, [semesters]);
 
   const refresh = React.useCallback(async () => {
+    const seq = ++refreshSeqRef.current;
     try {
       setStorageError(null);
       const repo = getRepository();
       const semList = await repo.listSemesters();
+      if (seq !== refreshSeqRef.current) return;
       setSemesters(semList);
 
       const active = semList.find((s) => s.isActive) ?? semList[0] ?? null;
@@ -87,31 +91,42 @@ export function QuorumProvider({ children }: { children: React.ReactNode }) {
       }
 
       const subList = await repo.listSubjectsBySemester(active.id);
-      const absEntries = await Promise.all(
-        subList.map(async (sub) => [
-          sub.id,
-          await repo.listAbsencesBySubject(sub.id),
-        ] as const),
-      );
-      const varEntries = await Promise.all(
-        subList.map(async (sub) => [
-          sub.id,
-          await repo.listGradeVariablesBySubject(sub.id),
-        ] as const),
-      );
+      const [absEntries, varEntries] = await Promise.all([
+        Promise.all(
+          subList.map(async (sub) => [
+            sub.id,
+            await repo.listAbsencesBySubject(sub.id),
+          ] as const),
+        ),
+        Promise.all(
+          subList.map(async (sub) => [
+            sub.id,
+            await repo.listGradeVariablesBySubject(sub.id),
+          ] as const),
+        ),
+      ]);
+      if (seq !== refreshSeqRef.current) return;
 
       setSubjects(subList);
       setAbsencesBySubject(Object.fromEntries(absEntries));
       setVariablesBySubject(Object.fromEntries(varEntries));
     } catch (error) {
+      if (seq !== refreshSeqRef.current) return;
       setStorageError(
         error instanceof Error
           ? error.message
-          : "Não foi possível acessar o armazenamento local do navegador.",
+          : "Não foi possível acessar o armazenamento local.",
       );
     } finally {
-      setIsLoading(false);
+      if (seq === refreshSeqRef.current) {
+        setIsLoading(false);
+      }
     }
+  }, []);
+
+  const reportStorageFailure = React.useCallback((action: string, error: unknown) => {
+    const detail = error instanceof Error ? error.message : String(error);
+    toast.error(`Erro ao ${action}: ${detail}`);
   }, []);
 
   React.useEffect(() => {
@@ -121,35 +136,56 @@ export function QuorumProvider({ children }: { children: React.ReactNode }) {
 
   const saveSemester = React.useCallback(
     async (semester: Semester): Promise<Result<Semester>> => {
-      const valid = validateSemester(semester);
+      const normalized: Semester =
+        semesters.length === 0 ? { ...semester, isActive: true } : semester;
+      const valid = validateSemester(normalized);
       if (!valid.ok) return valid;
-      const repo = getRepository();
-      await repo.saveSemester(semester);
-      if (semester.isActive || semesters.length === 0) {
-        await repo.setActiveSemester(semester.id);
+      try {
+        const repo = getRepository();
+        await repo.saveSemester(normalized);
+        await refresh();
+        return ok(normalized);
+      } catch (error) {
+        reportStorageFailure("salvar semestre", error);
+        return {
+          ok: false,
+          error: {
+            code: "INVALID_SEMESTER_NAME",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Falha ao gravar semestre no armazenamento local.",
+          },
+        };
       }
-      await refresh();
-      return ok(semester);
     },
-    [refresh, semesters.length],
+    [refresh, reportStorageFailure, semesters.length],
   );
 
   const selectSemester = React.useCallback(
     async (semesterId: string) => {
-      const repo = getRepository();
-      await repo.setActiveSemester(semesterId);
-      await refresh();
+      try {
+        const repo = getRepository();
+        await repo.setActiveSemester(semesterId);
+        await refresh();
+      } catch (error) {
+        reportStorageFailure("alternar semestre", error);
+      }
     },
-    [refresh],
+    [refresh, reportStorageFailure],
   );
 
   const deleteSemester = React.useCallback(
     async (semesterId: string) => {
-      const repo = getRepository();
-      await repo.deleteSemester(semesterId);
-      await refresh();
+      try {
+        const repo = getRepository();
+        await repo.deleteSemester(semesterId);
+        await refresh();
+      } catch (error) {
+        reportStorageFailure("excluir semestre", error);
+      }
     },
-    [refresh],
+    [refresh, reportStorageFailure],
   );
 
   const saveSubject = React.useCallback(
@@ -157,42 +193,78 @@ export function QuorumProvider({ children }: { children: React.ReactNode }) {
       const sem = semesters.find((s) => s.id === subject.semesterId);
       const valid = validateSubject(subject, sem);
       if (!valid.ok) return valid;
-      const repo = getRepository();
-      await repo.saveSubject(subject);
-      await refresh();
-      return ok(subject);
+      try {
+        const repo = getRepository();
+        await repo.saveSubject(subject);
+        await refresh();
+        return ok(subject);
+      } catch (error) {
+        reportStorageFailure("salvar disciplina", error);
+        return {
+          ok: false,
+          error: {
+            code: "INVALID_SUBJECT_NAME",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Falha ao gravar disciplina no armazenamento local.",
+          },
+        };
+      }
     },
-    [refresh, semesters],
+    [refresh, reportStorageFailure, semesters],
   );
 
   const deleteSubject = React.useCallback(
     async (subjectId: string) => {
-      const repo = getRepository();
-      await repo.deleteSubject(subjectId);
-      await refresh();
+      try {
+        const repo = getRepository();
+        await repo.deleteSubject(subjectId);
+        await refresh();
+      } catch (error) {
+        reportStorageFailure("excluir disciplina", error);
+      }
     },
-    [refresh],
+    [refresh, reportStorageFailure],
   );
 
   const saveAbsence = React.useCallback(
     async (absence: Absence): Promise<Result<Absence>> => {
       const valid = validateAbsence(absence);
       if (!valid.ok) return valid;
-      const repo = getRepository();
-      await repo.saveAbsence(absence);
-      await refresh();
-      return ok(absence);
+      try {
+        const repo = getRepository();
+        await repo.saveAbsence(absence);
+        await refresh();
+        return ok(absence);
+      } catch (error) {
+        reportStorageFailure("salvar falta", error);
+        return {
+          ok: false,
+          error: {
+            code: "INVALID_ABSENCE",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Falha ao gravar falta no armazenamento local.",
+          },
+        };
+      }
     },
-    [refresh],
+    [refresh, reportStorageFailure],
   );
 
   const deleteAbsence = React.useCallback(
     async (absenceId: string) => {
-      const repo = getRepository();
-      await repo.deleteAbsence(absenceId);
-      await refresh();
+      try {
+        const repo = getRepository();
+        await repo.deleteAbsence(absenceId);
+        await refresh();
+      } catch (error) {
+        reportStorageFailure("excluir falta", error);
+      }
     },
-    [refresh],
+    [refresh, reportStorageFailure],
   );
 
   const saveGradeVariable = React.useCallback(
@@ -200,28 +272,51 @@ export function QuorumProvider({ children }: { children: React.ReactNode }) {
       const existing = variablesBySubject[variable.subjectId] ?? [];
       const valid = validateGradeVariable(variable, existing);
       if (!valid.ok) return valid;
-      const repo = getRepository();
-      await repo.saveGradeVariable(variable);
-      await refresh();
-      return ok(variable);
+      try {
+        const repo = getRepository();
+        await repo.saveGradeVariable(variable);
+        await refresh();
+        return ok(variable);
+      } catch (error) {
+        reportStorageFailure("salvar avaliação", error);
+        return {
+          ok: false,
+          error: {
+            code: "INVALID_GRADE_VALUE",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Falha ao gravar avaliação no armazenamento local.",
+          },
+        };
+      }
     },
-    [refresh, variablesBySubject],
+    [refresh, reportStorageFailure, variablesBySubject],
   );
 
   const deleteGradeVariable = React.useCallback(
     async (variableId: string) => {
-      const repo = getRepository();
-      await repo.deleteGradeVariable(variableId);
-      await refresh();
+      try {
+        const repo = getRepository();
+        await repo.deleteGradeVariable(variableId);
+        await refresh();
+      } catch (error) {
+        reportStorageFailure("excluir avaliação", error);
+      }
     },
-    [refresh],
+    [refresh, reportStorageFailure],
   );
 
   const loadDemoData = React.useCallback(async () => {
-    const repo = getRepository();
-    await repo.importAll(createDemoSeed());
-    await refresh();
-  }, [refresh]);
+    try {
+      const repo = getRepository();
+      await repo.importAll(createDemoSeed());
+      await refresh();
+    } catch (error) {
+      reportStorageFailure("carregar dados de demonstração", error);
+      throw error;
+    }
+  }, [refresh, reportStorageFailure]);
 
   const exportBackupJson = React.useCallback(async () => {
     const repo = getRepository();
@@ -233,19 +328,37 @@ export function QuorumProvider({ children }: { children: React.ReactNode }) {
     async (rawJson: string): Promise<Result<BackupPayloadV1>> => {
       const parsed = parseBackupJson(rawJson);
       if (!parsed.ok) return parsed;
-      const repo = getRepository();
-      await repo.importAll(parsed.value);
-      await refresh();
-      return ok(parsed.value);
+      try {
+        const repo = getRepository();
+        await repo.importAll(parsed.value);
+        await refresh();
+        return ok(parsed.value);
+      } catch (error) {
+        reportStorageFailure("importar backup", error);
+        return {
+          ok: false,
+          error: {
+            code: "INVALID_BACKUP_SCHEMA",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Falha ao gravar backup no armazenamento local.",
+          },
+        };
+      }
     },
-    [refresh],
+    [refresh, reportStorageFailure],
   );
 
   const clearAllData = React.useCallback(async () => {
-    const repo = getRepository();
-    await repo.clearAll();
-    await refresh();
-  }, [refresh]);
+    try {
+      const repo = getRepository();
+      await repo.clearAll();
+      await refresh();
+    } catch (error) {
+      reportStorageFailure("limpar dados locais", error);
+    }
+  }, [refresh, reportStorageFailure]);
 
   const value = React.useMemo<QuorumContextValue>(
     () => ({

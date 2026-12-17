@@ -163,9 +163,9 @@ export function SubjectDialog({
     setErrorMsg(null);
 
     const hpc = Number(hoursPerClass);
-    const parsedTotalHours =
-      workloadMode === "calendar" && calendarPreview
-        ? calendarPreview.totalHours
+    const computedTotalHours =
+      workloadMode === "calendar"
+        ? (calendarPreview?.totalHours ?? subject?.totalHours ?? 60)
         : Number(totalHours);
 
     const now = new Date().toISOString();
@@ -175,13 +175,16 @@ export function SubjectDialog({
       name: name.trim(),
       code: code.trim() || undefined,
       workloadMode,
-      totalHours: parsedTotalHours > 0 ? parsedTotalHours : Number(totalHours) || 60,
+      totalHours: computedTotalHours,
       hoursPerClass: hpc,
       schedule: scheduleList,
       minAttendancePct: Number(minAttendancePct),
       passingGrade: Number(passingGrade),
       gradingMode,
-      formula: gradingMode === "formula" ? formula.trim() : subject?.formula,
+      formula:
+        gradingMode === "formula"
+          ? formula.trim() || undefined
+          : subject?.formula,
       createdAt: subject?.createdAt ?? now,
       updatedAt: now,
     };

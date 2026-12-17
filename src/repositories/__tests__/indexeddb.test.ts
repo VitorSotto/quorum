@@ -110,6 +110,23 @@ describe("IndexedDbRepository", () => {
     const list = await repo.listSemesters();
     expect(list.find((s) => s.id === "sem-1")?.isActive).toBe(false);
     expect(list.find((s) => s.id === "sem-2")?.isActive).toBe(true);
+
+    // Unknown ID must not deactivate existing active semester
+    await repo.setActiveSemester("non-existent-id");
+    const afterUnknown = await repo.listSemesters();
+    expect(afterUnknown.find((s) => s.id === "sem-2")?.isActive).toBe(true);
+
+    // Saving a new semester with isActive: true must deactivate previously active ones atomically
+    await repo.saveSemester({
+      ...s1,
+      id: "sem-3",
+      name: "2027/1",
+      isActive: true,
+    });
+    const afterSaveActive = await repo.listSemesters();
+    expect(afterSaveActive.filter((s) => s.isActive).map((s) => s.id)).toEqual([
+      "sem-3",
+    ]);
   });
 
   it("cascades deleteSubject and deleteSemester without leaving orphan children and promotes remaining active semester", async () => {

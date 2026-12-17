@@ -128,6 +128,10 @@ export function GradesPanel({ subject, variables }: GradesPanelProps) {
         ? NaN
         : Number(score.replace(",", "."));
 
+    const nextSortOrder =
+      existing?.sortOrder ??
+      Math.max(-1, ...variables.map((v) => v.sortOrder)) + 1;
+
     const payload: GradeVariable = {
       id: editingId ?? createId("var"),
       subjectId: subject.id,
@@ -136,7 +140,7 @@ export function GradesPanel({ subject, variables }: GradesPanelProps) {
       maxGrade: Number(maxGrade.replace(",", ".")),
       weight: Number(weight.replace(",", ".")),
       score: parsedScore,
-      sortOrder: existing?.sortOrder ?? variables.length,
+      sortOrder: nextSortOrder,
     };
 
     const res = await saveGradeVariable(payload);
@@ -170,9 +174,20 @@ export function GradesPanel({ subject, variables }: GradesPanelProps) {
     formCardRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
+  const resetVarForm = React.useCallback(() => {
+    setEditingId(null);
+    setVarName("");
+    setVarLabel("");
+    setMaxGrade("10");
+    setWeight("1");
+    setIsPending(true);
+    setScore("");
+    setErrorMsg(null);
+  }, []);
+
   const handleDeleteVar = async (id: string) => {
     await deleteGradeVariable(id);
-    if (editingId === id) setEditingId(null);
+    if (editingId === id) resetVarForm();
     toast.success("Avaliação removida.");
   };
 
@@ -541,13 +556,7 @@ export function GradesPanel({ subject, variables }: GradesPanelProps) {
                     <Button
                       type="button"
                       variant="outline"
-                      onClick={() => {
-                        setEditingId(null);
-                        setVarName("");
-                        setVarLabel("");
-                        setScore("");
-                        setIsPending(true);
-                      }}
+                      onClick={resetVarForm}
                     >
                       Cancelar
                     </Button>

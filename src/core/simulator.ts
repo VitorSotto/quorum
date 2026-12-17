@@ -5,6 +5,7 @@ import {
   type GradeVariable,
   type Result,
   type Subject,
+  err,
   ok,
 } from "./types";
 
@@ -52,6 +53,16 @@ export function simulateGoal(
   if (!resolved.ok) return resolved;
 
   const { ast, referencedVariables } = resolved.value;
+  const knownLower = new Set(variables.map((v) => v.name.toLowerCase()));
+  for (const refName of referencedVariables) {
+    if (!knownLower.has(refName.toLowerCase())) {
+      return err(
+        "UNKNOWN_VARIABLE",
+        `Variável não cadastrada na disciplina: "${refName}".`,
+      );
+    }
+  }
+
   const referencedLower = new Set(
     referencedVariables.map((name) => name.toLowerCase()),
   );
@@ -72,15 +83,18 @@ export function simulateGoal(
   }
 
   const target = pendingVars[0];
-  const baseEnv: Record<string, number> = {};
+  const baseEnv: Record<string, number> = Object.create(null);
   for (const v of variables) {
     if (v.id !== target.id) {
       baseEnv[v.name] = v.score ?? 0;
     }
   }
 
-  const evalAt = (x: number): Result<number> =>
-    evaluateAst(ast, { ...baseEnv, [target.name]: x });
+  const evalAt = (x: number): Result<number> => {
+    const env: Record<string, number> = Object.assign(Object.create(null), baseEnv);
+    env[target.name] = x;
+    return evaluateAst(ast, env);
+  };
 
   const atZero = evalAt(0);
   if (!atZero.ok) return atZero;

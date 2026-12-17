@@ -131,4 +131,81 @@ describe("backup and demo seed", () => {
     expect(r3.ok).toBe(false);
     if (!r3.ok) expect(r3.error.code).toBe("INVALID_BACKUP_SCHEMA");
   });
+
+  it("returns typed INVALID_BACKUP_SCHEMA instead of throwing on malformed nested arrays, invalid modes, non-integer sortOrder, or multiple active semesters", () => {
+    const seed = createDemoSeed();
+
+    const nullHoliday = {
+      ...seed,
+      data: {
+        ...seed.data,
+        semesters: [{ ...seed.data.semesters[0], holidays: [null] }],
+      },
+    };
+    const rNullHoliday = parseBackupJson(JSON.stringify(nullHoliday));
+    expect(rNullHoliday.ok).toBe(false);
+    if (!rNullHoliday.ok) expect(rNullHoliday.error.code).toBe("INVALID_BACKUP_SCHEMA");
+
+    const badHolidayName = {
+      ...seed,
+      data: {
+        ...seed.data,
+        semesters: [
+          {
+            ...seed.data.semesters[0],
+            holidays: [{ date: "2026-09-07", name: 123, source: "custom" }],
+          },
+        ],
+      },
+    };
+    expect(parseBackupJson(JSON.stringify(badHolidayName)).ok).toBe(false);
+
+    const nullSchedule = {
+      ...seed,
+      data: {
+        ...seed.data,
+        subjects: [{ ...seed.data.subjects[0], schedule: [null] }],
+      },
+    };
+    expect(parseBackupJson(JSON.stringify(nullSchedule)).ok).toBe(false);
+
+    const badGradingMode = {
+      ...seed,
+      data: {
+        ...seed.data,
+        subjects: [{ ...seed.data.subjects[0], gradingMode: "hacked" }],
+      },
+    };
+    expect(parseBackupJson(JSON.stringify(badGradingMode)).ok).toBe(false);
+
+    const badCalendarTotalHours = {
+      ...seed,
+      data: {
+        ...seed.data,
+        subjects: [{ ...seed.data.subjects[0], totalHours: "60" }],
+      },
+    };
+    expect(parseBackupJson(JSON.stringify(badCalendarTotalHours)).ok).toBe(false);
+
+    const floatSortOrder = {
+      ...seed,
+      data: {
+        ...seed.data,
+        gradeVariables: [{ ...seed.data.gradeVariables[0], sortOrder: 1.5 }],
+      },
+    };
+    expect(parseBackupJson(JSON.stringify(floatSortOrder)).ok).toBe(false);
+
+    const twoActive = {
+      ...seed,
+      data: {
+        ...seed.data,
+        semesters: [
+          seed.data.semesters[0],
+          { ...seed.data.semesters[0], id: "sem-second", name: "2027/1", isActive: true },
+        ],
+      },
+    };
+    expect(parseBackupJson(JSON.stringify(twoActive)).ok).toBe(false);
+  });
 });

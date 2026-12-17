@@ -34,8 +34,11 @@ export function createTauriSqliteRepository(
       return invokeFn<void>("delete_semester", { semesterId });
     },
 
-    listSubjectsBySemester(semesterId: string): Promise<Subject[]> {
-      return invokeFn<Subject[]>("list_subjects_by_semester", { semesterId });
+    async listSubjectsBySemester(semesterId: string): Promise<Subject[]> {
+      const rows = await invokeFn<Subject[]>("list_subjects_by_semester", {
+        semesterId,
+      });
+      return [...rows].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
     },
 
     getSubject(subjectId: string): Promise<Subject | null> {

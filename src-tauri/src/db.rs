@@ -152,6 +152,10 @@ impl Database {
 
     pub fn list_semesters(&self) -> Result<Vec<Semester>, String> {
         let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        Self::query_semesters(&conn)
+    }
+
+    fn query_semesters(conn: &Connection) -> Result<Vec<Semester>, String> {
         let mut stmt = conn
             .prepare(
                 "SELECT id, name, start_date, end_date, is_active, created_at, updated_at FROM semesters ORDER BY created_at ASC",
@@ -175,7 +179,7 @@ impl Database {
         for row in rows {
             let (id, name, start_date, end_date, is_active, created_at, updated_at) =
                 row.map_err(|e| e.to_string())?;
-            let holidays = Self::load_holidays(&conn, &id)?;
+            let holidays = Self::load_holidays(conn, &id)?;
             semesters.push(Semester {
                 id,
                 name,
@@ -195,6 +199,13 @@ impl Database {
         let tx = conn
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(|e| e.to_string())?;
+        if semester.is_active {
+            tx.execute(
+                "UPDATE semesters SET is_active = 0 WHERE id != ?1",
+                [&semester.id],
+            )
+            .map_err(|e| e.to_string())?;
+        }
         Self::upsert_semester_tx(&tx, &semester)?;
         tx.commit().map_err(|e| e.to_string())
     }
@@ -244,6 +255,18 @@ impl Database {
         let tx = conn
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(|e| e.to_string())?;
+        let exists: bool = tx
+            .query_row(
+                "SELECT 1 FROM semesters WHERE id = ?1",
+                [semester_id],
+                |_| Ok(true),
+            )
+            .optional()
+            .map_err(|e| e.to_string())?
+            .unwrap_or(false);
+        if !exists {
+            return Ok(());
+        }
         tx.execute("UPDATE semesters SET is_active = 0", [])
             .map_err(|e| e.to_string())?;
         tx.execute(
@@ -682,11 +705,15 @@ impl Database {
     }
 
     pub fn export_all(&self) -> Result<BackupPayloadV1, String> {
-        let semesters = self.list_semesters()?;
-        let conn = self.conn.lock().map_err(|e| e.to_string())?;
-        let subjects = Self::query_subjects(&conn, None)?;
-        let absences = Self::query_absences(&conn, None)?;
-        let grade_variables = Self::query_grade_variables(&conn, None)?;
+        let mut conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let tx = conn
+            .transaction_with_behavior(TransactionBehavior::Deferred)
+            .map_err(|e| e.to_string())?;
+        let semesters = Self::query_semesters(&tx)?;
+        let subjects = Self::query_subjects(&tx, None)?;
+        let absences = Self::query_absences(&tx, None)?;
+        let grade_variables = Self::query_grade_variables(&tx, None)?;
+        tx.commit().map_err(|e| e.to_string())?;
 
         Ok(BackupPayloadV1 {
             schema_version: 1,
@@ -849,6 +876,22 @@ mod tests {
         let list = db.list_semesters().unwrap();
         assert!(!list.iter().find(|s| s.id == "sem-1").unwrap().is_active);
         assert!(list.iter().find(|s| s.id == "sem-2").unwrap().is_active);
+
+        // Unknown ID must preserve existing active semester
+        db.set_active_semester("non-existent-id").unwrap();
+        let after_unknown = db.list_semesters().unwrap();
+        assert!(after_unknown.iter().find(|s| s.id == "sem-2").unwrap().is_active);
+
+        // Saving a new semester with is_active=true clears previous active atomically
+        db.save_semester(sample_semester("sem-3", "2027/1", true)).unwrap();
+        let active_ids: Vec<_> = db
+            .list_semesters()
+            .unwrap()
+            .into_iter()
+            .filter(|s| s.is_active)
+            .map(|s| s.id)
+            .collect();
+        assert_eq!(active_ids, vec!["sem-3".to_string()]);
     }
 
     #[test]
