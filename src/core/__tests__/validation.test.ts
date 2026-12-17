@@ -165,6 +165,24 @@ describe("validateSubject", () => {
     );
     expect(noSchedule.ok).toBe(false);
     if (!noSchedule.ok) expect(noSchedule.error.code).toBe("EMPTY_CALENDAR_WORKLOAD");
+
+    const allHolidays = validateSubject(
+      {
+        ...baseSubject,
+        workloadMode: "calendar",
+        schedule: [{ weekday: 1, classesCount: 2 }],
+      },
+      {
+        ...baseSemester,
+        startDate: "2026-09-07",
+        endDate: "2026-09-07",
+        holidays: [{ date: "2026-09-07", name: "Independência", source: "national" }],
+      },
+    );
+    expect(allHolidays.ok).toBe(false);
+    if (!allHolidays.ok) {
+      expect(allHolidays.error.code).toBe("EMPTY_CALENDAR_WORKLOAD");
+    }
   });
 });
 

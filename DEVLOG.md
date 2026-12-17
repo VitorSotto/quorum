@@ -80,6 +80,34 @@
 #### Resultado Real da Validação (Marco 2)
 - `pnpm test` (`vitest run`): **8 arquivos passaram, 60/60 testes passaram** (`1.06s`; `indexeddb.test.ts` 6/6 em `40ms`).
 - `pnpm typecheck` (`tsc --noEmit`): **0 erros**.
+- Commit: `fe466ba` (`feat(repo): add QuorumRepository contract and IndexedDB adapter`).
+
+### Marco 3 — Design System (`ui-ux-pro-max` + `shadcn/ui`), Landing Page e App Web
+
+#### Ideação Visual e Escolha do Usuário
+- Consultas locais ao motor `ui-ux-pro-max` (`--design-system`, `--domain style`, `--domain typography`) geraram 3 direções distintas apresentadas em prévia visual interativa (*Editorial Acadêmico*, *Bento Moderno* e *Obsidian Precision*).
+- Escolha explícita do usuário: **Opção B — Bento Moderno ("Campus Modular") com alternância Claro / Escuro**, documentada em [design-system/quorum/MASTER.md](design-system/quorum/MASTER.md).
+
+#### Arquivos Produzidos
+- Design System e Tema: `components.json` (`base-nova`, `lucide`), `src/app/globals.css` (tokens semânticos Claro/Escuro incluindo `--status-safe`/`--status-warn`/`--status-danger`), `src/app/layout.tsx` (`Outfit` + `Work Sans` + `Fira Code` via `next/font/google`, script anti-FOUC, `ThemeProvider`, `TooltipProvider`, `Toaster`), `src/components/theme-provider.tsx`, `src/components/theme-toggle.tsx`, `src/components/brand-mark.tsx`.
+- Componentes `shadcn/ui` instalados via CLI (`pnpm dlx shadcn@latest`): 21 componentes em `src/components/ui/`.
+- Aplicação Web (`/app`): `src/hooks/use-quorum.tsx`, `src/components/app/{semester-dialog,holidays-dialog,data-actions,subject-dialog,weekly-schedule,subject-card,status-badge,absence-panel,formula-editor,simulator-card,grades-panel,subject-detail}.tsx`, `src/app/app/page.tsx`.
+- Landing Page (`/`): `src/components/landing/formula-showcase.tsx` (demonstração interativa real do parser seguro), `src/app/page.tsx`.
+
+#### Ocorrências Reais e Ajustes Técnicos
+1. **Revisão pós-geração do `shadcn@4.24.1`:** a inspeção manual dos arquivos recém-gerados em `src/components/ui/` identificou dois problemas antes do build: (a) os arquivos foram gerados com `import { cn } from "cn"` em vez de `"@/lib/utils"`; (b) `sonner.tsx` importava `useTheme` de `next-themes`. *Correção:* substituído `from "cn"` por `from "@/lib/utils"` em todos os componentes de `src/components/ui/` e conectado `sonner.tsx` ao `useTheme` de `@/components/theme-provider`.
+2. **Primitivos Base UI (`base-nova`):** todos os triggers customizados (`AlertDialogTrigger`, `SheetTrigger`, `Button` com `Link`) foram compostos com prop `render={<... />}` em vez de `asChild`, conforme a API do `@base-ui/react`.
+
+3. **Auditoria completa de código e UI (16 correções aplicadas antes do commit do Marco 3):**
+   - *Bugs críticos corrigidos:* rótulos explícitos (`items` + `<SelectValue>{label}</SelectValue>`) nos 3 `<Select>` do `@base-ui/react` (que exibiam IDs crus `demo-sem-2026-2` / `formula`); largura `sm:max-w-lg` + `flex-wrap` no `AlertDialog` do Modo Demonstração (cujos 3 botões vazavam para fora do card); remoção de `[semester, subject]` das dependências do `useEffect` em `AbsencePanel` (que resetava o formulário a cada `refresh()`); validação em `validateSubject` (TDD RED→GREEN) barrando disciplinas em modo `calendar` com `0` aulas no período + proteção em `SemesterDialog` ao remover datas; `nativeButton={false}` nos botões-âncora Base UI da Landing Page.
+   - *Layout, UX e higiene corrigidos:* uso do slot `CardAction` do `CardHeader` e centralização do empty state; header/footer fixos e grade de 3 colunas no `SubjectDialog`; `w-fit` no `AttendanceStatusBadge`; tokens dedicados `--highlight-*` eliminando glare no Dark Mode; código da disciplina movido para subtítulo no `SubjectCard`; aviso `isOutsideSemester` estilizado com `--status-warn-*` no `AbsencePanel`; edição rápida inline de notas + coluna `Peso` condicional ao modo ponderado + inserção na posição do cursor no `FormulaEditor`; pluralização em português (`plural()`) e tradução de `sr-only` (`Fechar`); tratamento de erro em `useQuorum.refresh()` + `Exportar` desabilitado quando vazio; remoção de 4 componentes `shadcn/ui` não utilizados (`dropdown-menu`, `progress`, `toggle`, `toggle-group`).
+
+#### Resultado Real da Validação (Marco 3 — pós-auditoria)
+- `pnpm test` (`vitest run`): **8 arquivos passaram, 60/60 testes passaram** (`1.09s`, incluindo teste TDD de validação de calendário 100% coberto por feriados).
+- `pnpm typecheck` (`tsc --noEmit`): **0 erros**.
+- `pnpm build` (`next build` 15.5.31, Static Export): **compilado em `9.5s`**, `5/5` páginas estáticas geradas, `2/2` rotas exportadas (`out/index.html` e `out/app/index.html`; `/` `133 kB`, `/app` `225 kB`).
+- Verificação visual em browser real sobre `out/`: `0` erros de console, `Select` exibindo `"2026/2"` e `"Modo Fórmula Livre (Parser Seguro)"`, `SubjectDialog` com footer fixo, `AlertDialog` sem overflow, `Simulador de Meta` sem glare no Dark Mode.
+- Auditoria `RNF01`: `Select-String` em `src/**/*.{ts,tsx}` confirmou **0 chamadas** de `eval()` ou `new Function()` no código.
 
 ---
 
@@ -98,3 +126,4 @@
 | T09 | RF01–RF05, RF11 | CRUD completo no `IndexedDbRepository` preservando `holidays` no semestre e `schedule` na disciplina + `setActiveSemester` | Esperado: dados persistidos, ordenados e apenas 1 semestre ativo por vez. Observado: passou em `indexeddb.test.ts`. | Passou |
 | T10 | RF01/RF02, RF11 | `deleteSubject` e `deleteSemester` em cascata sobre `createDemoSeed()` + semestre extra inativo | Esperado: 0 órfãos em `subjects`/`absences`/`gradeVariables`; semestre restante promovido para ativo. Observado: passou em `indexeddb.test.ts`. | Passou |
 | T11 | RF09/RF10, RF11 | `importAll` com payload contendo FK órfã sobre base já populada | Esperado: exceção lançada antes de alterar IndexedDB; registros anteriores 100% preservados. Observado: passou em `indexeddb.test.ts`. | Passou |
+| T12 | RF12 | Execução de `pnpm build` (`next build` com `output: "export"`, `trailingSlash: true`) | Esperado: exportação estática sem erros contendo `out/index.html` (Landing `/`) e `out/app/index.html` (Demo Web `/app`). Observado: `Compiled successfully in 8.1s`, `Exporting (2/2)`, ambos os arquivos presentes. | Passou |

@@ -1,3 +1,4 @@
+import { computeCalendarWorkload } from "./calendar";
 import {
   type Absence,
   type GradeVariable,
@@ -186,6 +187,22 @@ export function validateSubject(
         "Configure as datas de início e fim do semestre para usar o modo calendário.",
         { field: "workloadMode" },
       );
+    }
+    if (semester?.startDate && semester?.endDate) {
+      const workload = computeCalendarWorkload(
+        semester.startDate,
+        semester.endDate,
+        subject.schedule,
+        semester.holidays,
+        subject.hoursPerClass,
+      );
+      if (workload.totalClasses <= 0) {
+        return err(
+          "EMPTY_CALENDAR_WORKLOAD",
+          "Nenhuma aula letiva encontrada no período configurado (verifique grade e feriados).",
+          { field: "schedule" },
+        );
+      }
     }
   } else {
     return err("INVALID_WORKLOAD", "Modo de carga horária inválido.", {
