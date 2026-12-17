@@ -126,6 +126,32 @@
 - `pnpm typecheck` (`tsc --noEmit`): **0 erros**.
 - `pnpm test` (`vitest run`): **9 arquivos passaram, 62/62 testes passaram** (`3.24s`).
 - `pnpm build` (`next build` 15.5.31, Static Export): **compilado em `26.6s`**, `5/5` páginas estáticas, `2/2` rotas exportadas (`/` `133 kB`, `/app` `225 kB`) sem quebrar o modo Web após inclusão de `@tauri-apps/api`.
+- Commit: `17a744d` (`feat(desktop): add Tauri v2 Rust SQLite backend and desktop adapter`).
+
+### Marco 5 — Revisão Completa da Branch, Builds Finais, `README.md` e Fechamento para `relatorio.tex`
+
+#### Revisão Técnica de Ponta a Ponta (`a611469..17a744d`) e Correções em TDD
+Uma revisão independente da branch inteira (leitura de `src/core/`, `src/repositories/`, `src-tauri/src/` e UI contra `PROJETO.md`) identificou **2 problemas críticos, 7 importantes e melhorias menores**, corrigidos com regressão TDD (RED → GREEN):
+1. **Crítico #1 — Validação de backup em arrays aninhados (`src/core/backup.ts`, `src/core/validation.ts`):** elementos malformados como `holidays: [null]` ou `schedule: [null]` lançavam `TypeError` em vez de retornar `INVALID_BACKUP_SCHEMA`; `gradingMode`, `totalHours` (em modo calendário), `sortOrder` inteiro, strings opcionais e unicidade de semestre ativo também não eram verificados. *Correção:* guardas de tipo completas e testes de regressão em `backup.test.ts`.
+2. **Crítico #2 — Coerção silenciosa de `totalHours = 0` (`src/components/app/subject-dialog.tsx`):** `Number(totalHours) || 60` transformava `0` em `60` no modo manual, contornando `validateSubject`. *Correção:* propagação direta de `Number(totalHours)` no modo manual.
+3. **Importantes corrigidos:**
+   - `simulateGoal` (`src/core/simulator.ts`): retorna `UNKNOWN_VARIABLE` quando a fórmula referencia variável não cadastrada (em vez de `sem_pendentes`).
+   - `parseFormula` (`src/core/formula/parser.ts`): contagem de profundidade ajustada para incrementar apenas em reentrância recursiva (unário, parênteses e argumentos de função), preservando o limite real de `MAX_AST_DEPTH = 32` (antes atingido com 8 parênteses).
+   - Proteção contra `__proto__` / `constructor` / `prototype` em `validateGradeVariable` + mapas `Object.create(null)` em `grades.ts`, `simulator.ts` e `formula-editor.tsx`.
+   - Consistência e atomicidade em `IndexedDbRepository` e `Database` (Rust SQLite): `saveSemester`/`save_semester` com `isActive: true` desativa outros semestres na mesma transação; `setActiveSemester`/`set_active_semester` ignora IDs inexistentes sem desativar o semestre ativo; `Database::export_all` unificado sob uma única transação `Deferred`.
+   - `useQuorum` (`src/hooks/use-quorum.tsx`): contador monotônico `refreshSeqRef` evitando sobrescrita fora de ordem + tratamento uniforme de erros de persistência via `toast.error`.
+   - `DataActions` (`src/components/app/data-actions.tsx`): `<a>` montado no DOM e `URL.revokeObjectURL` adiado (`1000ms`) para compatibilidade com WebView2/Safari.
+   - `src-tauri/tauri.conf.json`: CSP local restritiva ativada no lugar de `"csp": null` (`default-src 'self'`, `connect-src 'self' ipc: http://ipc.localhost`).
+4. **Melhorias menores aplicadas:** ordenação acentuada `localeCompare("pt-BR")` no `TauriSqliteRepository`; `sortOrder` por `max + 1` e reset completo ao cancelar/excluir em `GradesPanel`/`AbsencePanel`; `isValidIsoDate` em `AbsencePanel`; contraste WCAG AA (`--highlight-surface: #047857`, >5.4:1); suporte a teclado (`role="button"`, `tabIndex`, `Enter`/`Space`) no card de Meta Prioritária; ocultação do link `/` da Landing Page no runtime Desktop; remoção da dependência não utilizada `next-themes`.
+
+#### Builds Finais Verificados (Marco 5)
+- **Next.js Static Export (`pnpm build`):** compilado em **`3.9s`**, `5/5` páginas estáticas, `2/2` rotas exportadas (`out/index.html` e `out/app/index.html`; `/` `133 kB`, `/app` `226 kB`).
+- **Tauri v2 Release Build (`pnpm tauri build` com `CARGO_TARGET_DIR=D:\quorum-cargo-target`):** compilação release otimizada em **`2m 31s`**, gerando:
+  - Executável: `D:\quorum-cargo-target\release\quorum.exe`
+  - Instalador MSI: `D:\quorum-cargo-target\release\bundle\msi\Quorum_0.1.0_x64_en-US.msi` (`4.23 MiB`)
+  - Instalador NSIS: `D:\quorum-cargo-target\release\bundle\nsis\Quorum_0.1.0_x64-setup.exe` (`3.16 MiB`)
+- **Auditoria de segurança e higiene (`RNF01`, `RNF02`):** `Select-String` sobre `src/` e `src-tauri/src/` confirmou **0 chamadas** a `eval()`/`new Function()` e **0 credenciais/tokens**; `.gitignore` validado ignorando `node_modules/`, `.next/`, `out/`, `src-tauri/target/`, `*.db`, `*.sqlite*`, `.env*` e auxiliares LaTeX.
+- **Documentação:** [README.md](README.md) reescrito com arquitetura, pré-requisitos, comandos reprodutíveis (Web e Desktop) e roteiro de demonstração por `RF01`–`RF12`.
 
 ---
 
@@ -149,3 +175,29 @@
 | T14 | RF01/RF02, RF11 | Exclusão de disciplina e semestre ativo no SQLite com `PRAGMA foreign_keys = ON` e `ON DELETE CASCADE` | Esperado: 0 registros órfãos em tabelas filhas e promoção do semestre restante mais recente para ativo. Observado: `cascade_delete_removes_children_without_orphans_and_promotes_remaining_semester` passou (`cargo test`). | Passou |
 | T15 | RF09/RF10, RF11 | `export_all` / `clear_all` / `import_all` no SQLite e tentativa de `import_all` com FK órfã sobre base já populada | Esperado: round-trip fiel e rollback atômico preservando dados anteriores em erro de FK. Observado: `export_clear_and_import_round_trip` e `import_all_rolls_back_atomically_on_foreign_key_violation` passaram (`cargo test`). | Passou |
 | T16 | RF11 | Adapter `createTauriSqliteRepository` mapeando comandos Tauri (`invoke`) e validando schema antes de `import_all` | Esperado: comandos e parâmetros `camelCase` corretos e rejeição de backup inválido sem acionar `invoke`. Observado: 2/2 testes passaram em `src/repositories/__tests__/tauri.test.ts` + `pnpm build` estático sem erros. | Passou |
+| T17 | RF10 | Backup JSON com arrays aninhados malformados (`holidays: [null]`, `schedule: [null]`), `gradingMode` inválido, `sortOrder` fracionário e 2 semestres ativos | Esperado: retorno tipado `INVALID_BACKUP_SCHEMA` sem lançar `TypeError`. Observado: falha reproduzida em RED (`TypeError`) e corrigida em GREEN em `backup.test.ts` (5/5). | Passou |
+| T18 | RF07/RF08, RNF01 | Fórmulas com 10 níveis de parênteses aninhados vs 40 níveis, variável `__proto__` e `simulateGoal` com variável ausente | Esperado: 10 níveis aceito (`6`), 40 rejeitado (`EXPRESSION_TOO_COMPLEX`), `__proto__` rejeitado (`INVALID_VARIABLE_NAME`), variável ausente → `UNKNOWN_VARIABLE`. Observado: todos passaram em `formula.test.ts`, `validation.test.ts` e `simulator.test.ts`. | Passou |
+| T19 | RF01/RF11 | `saveSemester(..., isActive: true)` e `setActiveSemester("non-existent-id")` em ambos os adapters (IndexedDB e Rust SQLite) | Esperado: somente 1 semestre ativo atomicamente e ID inexistente preserva semestre ativo atual. Observado: passou em `indexeddb.test.ts` (6/6) e `cargo test` (5/5). | Passou |
+| T20 | RF12, RNF06 | Build completo de produção Web (`pnpm build`) + Desktop Windows (`pnpm tauri build`) | Esperado: `out/index.html`, `out/app/index.html` e instaladores Windows gerados sem erros. Observado: Static Export em `3.9s` + `quorum.exe`, `.msi` (`4.23 MiB`) e `.exe` NSIS (`3.16 MiB`) gerados com código `0`. | Passou |
+
+---
+
+## Síntese para o Relatório (`docs/relatorio.tex` — Seções 10, 11 e 12)
+
+### Dificuldades, Erros e Refinamentos Reais (Seção 10)
+1. **Modelagem de faltas acadêmicas (intervenção humana):** a especificação inicial contava faltas de forma simplificada; a revisão do estudante revelou que faltas ocorrem por aula/dia inteiro e dependem do calendário semestral e feriados, levando à adição de `startDate`/`endDate`, cálculo offline de feriados brasileiros e grade semanal (`weekday` + `classesCount`).
+2. **Incompatibilidades de toolchain e ambiente Windows:** `pnpm v12` exigiu `pnpm-workspace.yaml` (`allowBuilds`), o instalador MSVC falhou por UAC (`1602`), disco cheio em `C:` (`2147942512`) e sobreposição de diretórios (`1`), resolvidos instalando em `D:\VS\{BuildTools,Cache,Shared}` e direcionando o build release Cargo para `D:\quorum-cargo-target`.
+3. **Código gerado por CLI (`shadcn@4.24.1` / `@base-ui/react`):** componentes gerados vieram com `import { cn } from "cn"`, dependência de `next-themes` não usada e `SelectValue` exibindo IDs internos — corrigidos por inspeção manual e auditoria completa de 16 pontos em browser real.
+4. **Bugs sutis capturados na revisão de branch:** exceção `TypeError` em backup corrompido, coerção silenciosa de `totalHours = 0` para `60` no diálogo de disciplina, supercontagem de profundidade no parser e `simulateGoal` omitindo variável não cadastrada — todos corrigidos sob TDD antes do build final.
+
+### Limitações Conhecidas e Evoluções Futuras (Seção 11)
+- **Ausência de sincronização multi-dispositivo automática:** por decisão de escopo (zero nuvem/login), a transferência entre dispositivos ocorre manualmente via exportação/importação de backup JSON (`RF10`).
+- **Build Desktop validado em Windows x64:** a geração de pacotes `.dmg` (macOS) e `.AppImage`/`.deb` (Linux) requer execução de `pnpm tauri build` nos respectivos sistemas operacionais ou pipeline CI multi-SO.
+- **Simulador de Meta para múltiplas variáveis pendentes:** o MVP simula exatamente 1 variável pendente (`RF08`); cenários com 2+ avaliações pendentes exibem apenas os limites garantido/máximo potencial (evolução natural: curvas de fronteira ou fixação interativa de notas hipotéticas).
+- **Feriados municipais e calendários universitários específicos:** feriados nacionais são calculados automaticamente offline, mas feriados locais/recessos específicos de cada universidade exigem cadastro manual na tela de Feriados.
+
+### Discussão Ética e Responsabilidade Técnica (Seção 12)
+- **Privacidade por padrão (*local-first*):** dados acadêmicos (notas, faltas, observações médicas ou pessoais) nunca saem do dispositivo do estudante; não há telemetria, rastreadores, contas ou banco remoto, eliminando riscos de vazamento em nuvem.
+- **Segurança contra execução arbitrária de código (`RNF01`):** fórmulas matemáticas digitadas pelo usuário são interpretadas exclusivamente por lexer/parser Recursive Descent próprio sobre gramática restrita, com limites anti-DoS e proteção contra chaves de protótipo (`__proto__`, `toString`), evitando vulnerabilidades de XSS/injeção associadas a `eval()` ou `new Function()`.
+- **Respeito a termos institucionais:** descartou-se propositalmente qualquer automação ou scraping de portais universitários (ex.: SIGAA), evitando violação de termos de uso, exposição de credenciais institucionais e fragilidade operacional.
+- **Responsabilidade e supervisão humana com IA Generativa:** ferramentas de IA aceleraram a escrita de código, testes e documentação, mas demonstraram necessidade estrita de verificação empírica — tanto o modelo de negócio (faltas por dia/feriados) quanto falhas sutis de UI e validação só foram sanados por revisão humana, testes automatizados (64 Vitest + 5 Rust) e execução real em navegador e build nativo. Todos os resultados reportados correspondem estritamente a execuções verificadas.
