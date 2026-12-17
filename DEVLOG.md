@@ -68,6 +68,18 @@
 #### Resultado Real da Validação (Marco 1)
 - `pnpm test` (`vitest run`): **7 arquivos passaram, 54/54 testes passaram** (`1.24s`).
 - `pnpm typecheck` (`tsc --noEmit`): **0 erros**.
+- Commit: `f63cc4c` (`feat(core): implement domain, calendar, safe formula parser, simulator and backup`).
+
+### Marco 2 — Repositório Web (IndexedDB), Seed e Import/Export
+
+#### Arquivos Produzidos
+- Dependências adicionadas: `idb@8.0.4` e `fake-indexeddb@6.2.9` (dev).
+- Camada de repositório (`src/repositories/`): `types.ts` (contrato `QuorumRepository`), `indexeddb.ts` (`createIndexedDbRepository` com 4 object stores e transações `readwrite` atômicas), `runtime.ts` (`detectRuntime`, `getRepository`, `registerTauriRepositoryFactory`).
+- Suite de integração (`src/repositories/__tests__/indexeddb.test.ts`): 6 testes cobrindo CRUD completo, `setActiveSemester`, exclusão em cascata com promoção automática do semestre ativo restante, round-trip `exportAll`/`clearAll`/`importAll`, rejeição atômica de backup inválido sem perda dos dados atuais e `detectRuntime()`.
+
+#### Resultado Real da Validação (Marco 2)
+- `pnpm test` (`vitest run`): **8 arquivos passaram, 60/60 testes passaram** (`1.06s`; `indexeddb.test.ts` 6/6 em `40ms`).
+- `pnpm typecheck` (`tsc --noEmit`): **0 erros**.
 
 ---
 
@@ -83,3 +95,6 @@
 | T06 | RF05/RF06 | Modo Guiado aritmético e ponderado com pendente (`P1=8` peso 4, `P2=null` peso 6) e soma de pesos `0` | Esperado: garantida `3.20`, potencial `9.20`, parcial lançadas `8.00`; peso total 0 → `ZERO_TOTAL_WEIGHT`. Observado: 5/5 casos passaram em `grades.test.ts`. | Passou |
 | T07 | RF08 | Simulador de Meta com platô plano `0.4 * max(P1, SUB) + 0.4 * P2 + 0.2 * avg(L1, L2)` e saturação `clamp(..., 0, 5.5)` | Esperado: `SUB=7.00` (`alcancavel`), `ja_aprovado` quando `f(0) >= 6`, `impossivel` quando teto `< 6`. Observado: 5/5 casos passaram em `simulator.test.ts`. | Passou |
 | T08 | RF09/RF10 | Round-trip JSON do `createDemoSeed()` e rejeição de JSON malformado, `schemaVersion: 2`, FKs órfãs e entidades inválidas | Esperado: seed cobre `seguro`/`atencao`/`reprovado` + fórmula simulável; inválidos retornam `INVALID_BACKUP_SCHEMA`. Observado: 4/4 casos passaram em `backup.test.ts`. | Passou |
+| T09 | RF01–RF05, RF11 | CRUD completo no `IndexedDbRepository` preservando `holidays` no semestre e `schedule` na disciplina + `setActiveSemester` | Esperado: dados persistidos, ordenados e apenas 1 semestre ativo por vez. Observado: passou em `indexeddb.test.ts`. | Passou |
+| T10 | RF01/RF02, RF11 | `deleteSubject` e `deleteSemester` em cascata sobre `createDemoSeed()` + semestre extra inativo | Esperado: 0 órfãos em `subjects`/`absences`/`gradeVariables`; semestre restante promovido para ativo. Observado: passou em `indexeddb.test.ts`. | Passou |
+| T11 | RF09/RF10, RF11 | `importAll` com payload contendo FK órfã sobre base já populada | Esperado: exceção lançada antes de alterar IndexedDB; registros anteriores 100% preservados. Observado: passou em `indexeddb.test.ts`. | Passou |
