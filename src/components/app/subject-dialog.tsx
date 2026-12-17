@@ -236,10 +236,12 @@ export function SubjectDialog({
 
   const setDayCount = (day: Weekday, count: number) => {
     setScheduleMap((prev) => {
-      const next = {
-        ...prev,
-        [day]: Math.max(1, Math.min(8, count)),
-      };
+      const next = { ...prev };
+      if (count <= 0) {
+        delete next[day];
+      } else {
+        next[day] = Math.min(8, count);
+      }
       const nextSchedule = Object.entries(next)
         .filter(([, c]) => c > 0)
         .map(([d, c]) => ({ weekday: Number(d) as Weekday, classesCount: c }));
