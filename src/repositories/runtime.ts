@@ -1,4 +1,5 @@
 import { createIndexedDbRepository } from "./indexeddb";
+import { createTauriSqliteRepository } from "./tauri";
 import type { QuorumRepository } from "./types";
 
 export type RuntimeTarget = "tauri" | "web";
@@ -11,20 +12,12 @@ export function detectRuntime(): RuntimeTarget {
 }
 
 let cachedRepo: QuorumRepository | null = null;
-let tauriFactory: (() => QuorumRepository) | null = null;
-
-export function registerTauriRepositoryFactory(
-  factory: () => QuorumRepository,
-): void {
-  tauriFactory = factory;
-  cachedRepo = null;
-}
 
 export function getRepository(): QuorumRepository {
   if (cachedRepo) return cachedRepo;
 
-  if (detectRuntime() === "tauri" && tauriFactory) {
-    cachedRepo = tauriFactory();
+  if (detectRuntime() === "tauri") {
+    cachedRepo = createTauriSqliteRepository();
     return cachedRepo;
   }
 

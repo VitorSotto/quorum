@@ -14,7 +14,7 @@
 | npm / pnpm | `npm 12.2.3` / `pnpm 12.29.0` | Gerenciamento de pacotes (`pnpm` instalado com `--allow-scripts=pnpm`) |
 | Rust (`rustc` / `cargo`) | `1.100.1` (`stable-x86_64-pc-windows-msvc`) | Backend Desktop Tauri v2, SQLite (`rusqlite`) e `cargo test` |
 | WebView2 Runtime | `159.0.4402.55` | Engine de janela nativa do Tauri no Windows |
-| MSVC C++ Build Tools | Pendente (`D:\VSBuildTools`) | Pré-requisito de linkagem Rust/Tauri no Marco 4/5 (ver ocorrência na Fase 1) |
+| MSVC C++ Build Tools | Instalado (`D:\VS\BuildTools`) | Linkagem nativa Rust/Tauri (`stable-x86_64-pc-windows-msvc`) verificada em `cargo test` |
 
 ---
 
@@ -108,6 +108,24 @@
 - `pnpm build` (`next build` 15.5.31, Static Export): **compilado em `9.5s`**, `5/5` páginas estáticas geradas, `2/2` rotas exportadas (`out/index.html` e `out/app/index.html`; `/` `133 kB`, `/app` `225 kB`).
 - Verificação visual em browser real sobre `out/`: `0` erros de console, `Select` exibindo `"2026/2"` e `"Modo Fórmula Livre (Parser Seguro)"`, `SubjectDialog` com footer fixo, `AlertDialog` sem overflow, `Simulador de Meta` sem glare no Dark Mode.
 - Auditoria `RNF01`: `Select-String` em `src/**/*.{ts,tsx}` confirmou **0 chamadas** de `eval()` ou `new Function()` no código.
+- Commit: `2804d77` (`feat(ui): add Bento Moderno design system, landing page and local-first web app`).
+
+### Marco 4 — Backend Desktop Rust/Tauri v2, SQLite e Adapter Desktop
+
+#### Ambiente (Resolução Final do MSVC Build Tools)
+- Tentativa com `--installPath D:\VSBuildTools --path cache=D:\VSBuildTools\Cache` retornou código de saída `1` (o instalador VS não permite sobreposição entre pasta raiz e cache).
+- *Correção aplicada pelo usuário:* instalação em 3 pastas irmãs (`D:\VS\BuildTools`, `D:\VS\Cache`, `D:\VS\Shared`), verificada via `vswhere.exe`.
+
+#### Arquivos Produzidos
+- Dependências adicionadas: `@tauri-apps/api@2.13.0` e `@tauri-apps/cli@2.13.1` (dev), script `"tauri": "tauri"` em `package.json`.
+- Backend Rust/Tauri (`src-tauri/`): `Cargo.toml`, `Cargo.lock`, `build.rs`, `tauri.conf.json` (`frontendDist: "../out"`, janela desktop abrindo `/app/`), `capabilities/default.json` (princípio do menor privilégio: apenas `core:default`), ícones multi-resolução gerados a partir de `assets/icon.svg` via `pnpm tauri icon assets/icon.svg`, `src/models.rs`, `src/db.rs` (schema SQLite com `PRAGMA foreign_keys = ON`, `ON DELETE CASCADE`, transações `Immediate` e 5 testes unitários em memória), `src/commands.rs`, `src/lib.rs`, `src/main.rs`.
+- Adapter TypeScript: `src/repositories/tauri.ts` (`createTauriSqliteRepository`), integração automática de `detectRuntime() === "tauri"` em `src/repositories/runtime.ts`, e testes unitários em `src/repositories/__tests__/tauri.test.ts`.
+
+#### Resultado Real da Validação (Marco 4)
+- `cargo test --manifest-path src-tauri/Cargo.toml`: **5/5 testes Rust passaram** (`0.01s`; compilação inicial com `rusqlite` bundled em `3m 13s`, 0 warnings).
+- `pnpm typecheck` (`tsc --noEmit`): **0 erros**.
+- `pnpm test` (`vitest run`): **9 arquivos passaram, 62/62 testes passaram** (`3.24s`).
+- `pnpm build` (`next build` 15.5.31, Static Export): **compilado em `26.6s`**, `5/5` páginas estáticas, `2/2` rotas exportadas (`/` `133 kB`, `/app` `225 kB`) sem quebrar o modo Web após inclusão de `@tauri-apps/api`.
 
 ---
 
@@ -127,3 +145,7 @@
 | T10 | RF01/RF02, RF11 | `deleteSubject` e `deleteSemester` em cascata sobre `createDemoSeed()` + semestre extra inativo | Esperado: 0 órfãos em `subjects`/`absences`/`gradeVariables`; semestre restante promovido para ativo. Observado: passou em `indexeddb.test.ts`. | Passou |
 | T11 | RF09/RF10, RF11 | `importAll` com payload contendo FK órfã sobre base já populada | Esperado: exceção lançada antes de alterar IndexedDB; registros anteriores 100% preservados. Observado: passou em `indexeddb.test.ts`. | Passou |
 | T12 | RF12 | Execução de `pnpm build` (`next build` com `output: "export"`, `trailingSlash: true`) | Esperado: exportação estática sem erros contendo `out/index.html` (Landing `/`) e `out/app/index.html` (Demo Web `/app`). Observado: `Compiled successfully in 8.1s`, `Exporting (2/2)`, ambos os arquivos presentes. | Passou |
+| T13 | RF01–RF05, RF11 | CRUD completo em SQLite (`Database::open_in_memory`) preservando `semester_holidays`, `subject_schedule`, `absences`, `grade_variables` e `set_active_semester` | Esperado: dados persistidos, ordenados e apenas 1 semestre ativo por vez. Observado: `crud_round_trip_preserves_holidays_schedule_absences_and_variables` e `set_active_semester_keeps_only_one_active` passaram (`cargo test`). | Passou |
+| T14 | RF01/RF02, RF11 | Exclusão de disciplina e semestre ativo no SQLite com `PRAGMA foreign_keys = ON` e `ON DELETE CASCADE` | Esperado: 0 registros órfãos em tabelas filhas e promoção do semestre restante mais recente para ativo. Observado: `cascade_delete_removes_children_without_orphans_and_promotes_remaining_semester` passou (`cargo test`). | Passou |
+| T15 | RF09/RF10, RF11 | `export_all` / `clear_all` / `import_all` no SQLite e tentativa de `import_all` com FK órfã sobre base já populada | Esperado: round-trip fiel e rollback atômico preservando dados anteriores em erro de FK. Observado: `export_clear_and_import_round_trip` e `import_all_rolls_back_atomically_on_foreign_key_violation` passaram (`cargo test`). | Passou |
+| T16 | RF11 | Adapter `createTauriSqliteRepository` mapeando comandos Tauri (`invoke`) e validando schema antes de `import_all` | Esperado: comandos e parâmetros `camelCase` corretos e rejeição de backup inválido sem acionar `invoke`. Observado: 2/2 testes passaram em `src/repositories/__tests__/tauri.test.ts` + `pnpm build` estático sem erros. | Passou |
