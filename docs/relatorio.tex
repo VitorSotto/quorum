@@ -1,0 +1,272 @@
+% RELATORIO DO TRABALHO T3
+% Aplicacoes de IA Generativa (1004767) - 2026/2
+%
+% COMO PREENCHER:
+% 1. Em \resposta{orientacao}{}, escreva o conteudo no SEGUNDO argumento.
+% 2. Em promptbloco, substitua o texto de exemplo pelo prompt realmente usado.
+%    O ambiente aceita caracteres especiais como %, _, #, &, $, { e }.
+% 3. Acrescente/remova linhas nas tabelas conforme o projeto real.
+% 4. Imagens opcionais podem ser inseridas com \figurarelatorio{arquivo}{legenda}.
+% 5. Use \url{https://...} para links. Nao exponha tokens ou senhas.
+% 6. Ao concluir, altere \rascunhotrue para \rascunhofalse e remova
+%    prompts de exemplo, blocos vazios e linhas nao utilizadas.
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=24mm,headheight=15pt,headsep=10mm,footskip=11mm]{geometry}
+\usepackage{amssymb,microtype,xcolor,tabularx,xltabular,array,booktabs,enumitem,graphicx,needspace,lastpage,fancyhdr,titlesec,hyperref,tcolorbox,etoolbox,fvextra}
+\tcbuselibrary{breakable}
+
+\definecolor{deepblue}{HTML}{26465F}
+\definecolor{tealblue}{HTML}{36798A}
+\definecolor{linegray}{HTML}{CED8DF}
+\definecolor{notegray}{HTML}{637483}
+\hypersetup{colorlinks=true,urlcolor=tealblue,linkcolor=tealblue}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt}
+\setlist[itemize]{leftmargin=*,topsep=3pt,itemsep=1pt}
+\setlist[enumerate]{leftmargin=*,topsep=3pt,itemsep=2pt}
+\titleformat{\section}{\large\bfseries\color{deepblue}}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{tealblue}}{\thesubsection}{0.65em}{}
+\titlespacing*{\section}{0pt}{11pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Aplicações de IA Generativa --- 1004767}
+\fancyhead[R]{\small Trabalhos práticos}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancyfoot[C]{\small\thepage\ / \pageref{LastPage}}
+\renewcommand{\footrulewidth}{0pt}
+\emergencystretch=2em
+
+% Mude para \rascunhofalse ao finalizar. Orientacoes e campos sem resposta desaparecem.
+\newif\ifrascunho
+\rascunhotrue
+\newcommand{\cabecalho}[2]{%
+  \begin{center}
+    {\small\bfseries UNIVERSIDADE FEDERAL DE SÃO CARLOS}\\[10pt]
+    {\Large\bfseries\color{deepblue} #1}\\[4pt]
+    {\large\color{tealblue} #2}\\[5pt]
+    {\small Aplicações de IA Generativa (1004767) --- 2026/2}
+  \end{center}\vspace{5pt}\hrule\vspace{9pt}
+}
+\newcommand{\orientacao}[1]{\ifrascunho{\small\itshape\color{notegray}#1}\par\fi}
+\newcommand{\resposta}[2]{\ifstrempty{#2}{\ifrascunho\textcolor{notegray}{\textit{[#1]}}\fi}{#2}}
+\newtcolorbox{caixatexto}{breakable,colback=white,colframe=linegray,boxrule=0.45pt,arc=0mm,left=8pt,right=8pt,top=7pt,bottom=7pt,before skip=5pt,after skip=7pt}
+\DefineVerbatimEnvironment{promptbloco}{Verbatim}{fontsize=\small,breaklines=true,breakanywhere=true,frame=single,rulecolor=\color{linegray},framesep=2.5mm}
+\newcommand{\figurarelatorio}[2]{%
+  \IfFileExists{#1}{%
+    \begin{center}\includegraphics[width=0.9\linewidth,height=0.36\textheight,keepaspectratio]{#1}\par{\small\color{notegray}#2}\end{center}
+  }{%
+    \ifrascunho\begin{tcolorbox}[colback=white,colframe=linegray,boxrule=0.45pt,arc=0mm,height=28mm,halign=center,valign=center]
+    \textcolor{notegray}{\small Insira a figura em \texttt{\detokenize{#1}}.\\#2}\end{tcolorbox}\fi
+  }%
+}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newenvironment{registro}[1]{%
+  \Needspace{9\baselineskip}\subsection{Registro #1: interação, avaliação e refinamento}
+  \orientacao{Selecione uma interação real e relevante. Identifique arquivos fornecidos, versões de prompts, avaliação e decisões humanas. Se não houve revisão, justifique a aceitação e remova o segundo prompt.}
+}{}
+
+\begin{document}
+\cabecalho{Trabalho T3 - Relatório}{IA Generativa para Desenvolvimento de Software}
+
+\textbf{Nome da aplicação:} \resposta{Informe o nome do software.}{}\par
+\textbf{Código-fonte / repositório:} \resposta{Informe o arquivo ou link acessível.}{}\par
+\textbf{Arquivos e evidências complementares:} \resposta{Testes, capturas, vídeos opcionais ou registros adicionais.}{}
+
+\section{Equipe e contribuições}
+{\small\renewcommand{\arraystretch}{1.35}
+\begin{xltabular}{\linewidth}{@{}p{0.15\linewidth}p{0.29\linewidth}Y@{}}
+\toprule RA & Nome completo & Responsabilidades e contribuições\\\midrule
+\endfirsthead\toprule RA & Nome completo & Responsabilidades e contribuições\\\midrule\endhead
+\resposta{RA}{} & \resposta{Nome do estudante}{} & \resposta{Etapas, arquivos e decisões em que atuou}{} \\\midrule
+\resposta{RA}{} & \resposta{Nome do estudante}{} & \resposta{Etapas, arquivos e decisões em que atuou}{} \\\midrule
+\resposta{RA}{} & \resposta{Nome do estudante}{} & \resposta{Etapas, arquivos e decisões em que atuou}{} \\\midrule
+\resposta{RA}{} & \resposta{Nome do estudante}{} & \resposta{Etapas, arquivos e decisões em que atuou}{} \\
+\bottomrule\end{xltabular}}
+
+\section{Problema, proposta e objetivos}
+\orientacao{Apresente o problema concreto antes de explicar as ferramentas. Descreva para quem o programa foi construído e o que sua versão entregue efetivamente resolve.}
+\textbf{Problema ou necessidade:}\par
+\resposta{Qual problema se deseja resolver e em que situação ele ocorre?}{}\par
+\textbf{Público-alvo e cenário de uso:}\par
+\resposta{Quem utiliza o programa? Descreva uma tarefa típica do usuário.}{}\par
+\textbf{Objetivo da aplicação:}\par
+\resposta{O que o software deve permitir fazer?}{}\par
+\textbf{Escopo da versão entregue:}\par
+\resposta{Quais funcionalidades foram incluídas e quais ficaram explicitamente de fora?}{}
+
+\section{Planejamento e evolução do projeto}
+\orientacao{Relate como a equipe definiu o problema, comparou ideias e selecionou uma versão funcional viável. Registre os resultados de cada etapa. O planejamento pode ter sido revisto durante o desenvolvimento.}
+\textbf{Alternativas consideradas e decisão de escopo:}\par
+\resposta{Quais ideias ou variações foram avaliadas? Por que a equipe escolheu a solução desenvolvida?}{}\par
+\textbf{Estratégia de desenvolvimento:}\par
+\resposta{Descreva a ordem das atividades e se houve versões incrementais, por exemplo V1, V2, V3. Não invente versões que não existiram.}{}
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{xltabular}{\linewidth}{@{}p{0.16\linewidth}Y p{0.23\linewidth}p{0.23\linewidth}@{}}
+\toprule Etapa / versão & Objetivo e entrega prevista & Apoio de IA & Resultado ou decisão da equipe\\\midrule
+\endfirsthead\toprule Etapa / versão & Objetivo e entrega prevista & Apoio de IA & Resultado ou decisão da equipe\\\midrule\endhead
+\resposta{Etapa}{} & \resposta{Tarefa, funcionalidade ou artefato}{} & \resposta{Como a IA auxiliou}{} & \resposta{Entrega e avaliação}{} \\\midrule
+\resposta{Etapa}{} & \resposta{Tarefa, funcionalidade ou artefato}{} & \resposta{Como a IA auxiliou}{} & \resposta{Entrega e avaliação}{} \\\midrule
+\resposta{Etapa}{} & \resposta{Tarefa, funcionalidade ou artefato}{} & \resposta{Como a IA auxiliou}{} & \resposta{Entrega e avaliação}{} \\\midrule
+\resposta{Etapa}{} & \resposta{Tarefa, funcionalidade ou artefato}{} & \resposta{Como a IA auxiliou}{} & \resposta{Entrega e avaliação}{} \\
+\bottomrule\end{xltabular}}
+
+\section{Requisitos funcionais e critérios de aceitação}
+\orientacao{Especifique comportamentos observáveis. Relacione cada requisito a entradas, eventos, regras e resultados esperados. Use identificadores estáveis RF01, RF02 etc. Ajuste a quantidade de linhas ao projeto.}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{xltabular}{\linewidth}{@{}p{0.11\linewidth}Y p{0.33\linewidth}@{}}
+\toprule ID & Requisito funcional & Critério de aceitação verificável\\\midrule
+\endfirsthead\toprule ID & Requisito funcional & Critério de aceitação verificável\\\midrule\endhead
+RF01 & \resposta{Diante de uma ação, o programa deve...}{} & \resposta{Estado inicial, ação e resultado esperado}{} \\\midrule
+RF02 & \resposta{Descreva um comportamento relevante}{} & \resposta{Como verificar que foi atendido}{} \\\midrule
+RF03 & \resposta{Descreva um comportamento relevante}{} & \resposta{Como verificar que foi atendido}{} \\\midrule
+RF04 & \resposta{Descreva um comportamento relevante}{} & \resposta{Como verificar que foi atendido}{} \\\midrule
+RF05 & \resposta{Descreva um comportamento relevante}{} & \resposta{Como verificar que foi atendido}{} \\
+\bottomrule
+\end{xltabular}}
+
+
+\section{Arquitetura e tecnologias}
+\orientacao{Descreva a organização real dos componentes e arquivos. Se utilizou PROJETO.md, apresente o caminho e explique o que ele especifica. Explique por que a estrutura escolhida é adequada ao escopo.}
+\textbf{Linguagens, bibliotecas e plataforma:}\par
+\resposta{Indique versões quando conhecidas e justifique as principais escolhas.}{}\par
+\textbf{Visão geral da arquitetura e integração:}\par
+\resposta{Explique quais partes compõem o sistema, o fluxo principal de dados e como os componentes se comunicam.}{}
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{xltabular}{\linewidth}{@{}p{0.27\linewidth}Y p{0.22\linewidth}p{0.15\linewidth}@{}}
+\toprule Caminho / componente & Responsabilidade e interface & Dependências principais & Requisitos (RF)\\\midrule
+\endfirsthead\toprule Caminho / componente & Responsabilidade e interface & Dependências principais & Requisitos (RF)\\\midrule\endhead
+\resposta{Arquivo ou módulo}{} & \resposta{O que faz e como é utilizado}{} & \resposta{Do que depende}{} & \resposta{RF}{} \\\midrule
+\resposta{Arquivo ou módulo}{} & \resposta{O que faz e como é utilizado}{} & \resposta{Do que depende}{} & \resposta{RF}{} \\\midrule
+\resposta{Arquivo ou módulo}{} & \resposta{O que faz e como é utilizado}{} & \resposta{Do que depende}{} & \resposta{RF}{} \\\midrule
+\resposta{Arquivo ou módulo}{} & \resposta{O que faz e como é utilizado}{} & \resposta{Do que depende}{} & \resposta{RF}{} \\\midrule
+\resposta{Arquivo ou módulo}{} & \resposta{O que faz e como é utilizado}{} & \resposta{Do que depende}{} & \resposta{RF}{} \\
+\bottomrule\end{xltabular}}
+
+\vspace{1cm}
+\textbf{Principal decisão de arquitetura e justificativa:}\par
+\resposta{Explique uma decisão relevante, as alternativas consideradas e seu impacto sobre integração ou testes.}{}
+
+% Opcional: substitua o caminho e mantenha apenas quando houver uma figura real.
+% \figurarelatorio{imagens/arquitetura.png}{Diagrama opcional da arquitetura ou da organização dos componentes.}
+
+\section{Ferramentas, modelos e contexto fornecido à IA}
+\orientacao{Inclua modelos generativos e ferramentas convencionais. Indique versões conhecidas e as tarefas em que foram empregados. Diferencie o contexto realmente fornecido de informações presumidas.}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{xltabular}{\linewidth}{@{}p{0.23\linewidth}p{0.17\linewidth}Y p{0.22\linewidth}@{}}
+\toprule Ferramenta / modelo e versão & Categoria & Finalidade no projeto & Justificativa da escolha\\\midrule
+\endfirsthead\toprule Ferramenta / modelo e versão & Categoria & Finalidade no projeto & Justificativa da escolha\\\midrule\endhead
+\resposta{Nome / versão}{} & \resposta{LLM, IDE etc.}{} & \resposta{Tarefa apoiada}{} & \resposta{Por que foi escolhido}{} \\\midrule
+\resposta{Nome / versão}{} & \resposta{Categoria}{} & \resposta{Tarefa apoiada}{} & \resposta{Justificativa}{} \\\midrule
+\resposta{Nome / versão}{} & \resposta{Categoria}{} & \resposta{Tarefa apoiada}{} & \resposta{Justificativa}{} \\
+\bottomrule\end{xltabular}}
+\textbf{Gestão do contexto do projeto:}\par
+\resposta{Quais arquivos, requisitos, trechos de código, contratos e exemplos foram fornecidos à IA em cada etapa? Como se evitou perder decisões ou gerar interfaces incompatíveis?}{}
+
+\section{Implementação incremental e integração}
+\orientacao{Explique o que foi efetivamente desenvolvido. Para cada etapa importante, destaque o componente, os requisitos atendidos, sua dependência dos anteriores e como foi integrado. Não é necessário reproduzir todo o código no relatório.}
+\textbf{Sequência de implementação:}\par
+\resposta{Indique a ordem dos arquivos, módulos ou funcionalidades e justifique-a.}{}
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{xltabular}{\linewidth}{@{}p{0.20\linewidth}p{0.13\linewidth}Y p{0.24\linewidth}@{}}
+\toprule Componente / entrega & Requisitos & Implementação e intervenção humana & Validação antes da integração\\\midrule
+\endfirsthead\toprule Componente / entrega & Requisitos & Implementação e intervenção humana & Validação antes da integração\\\midrule\endhead
+\resposta{Arquivo, módulo ou versão}{} & \resposta{RF}{} & \resposta{O que foi gerado, alterado ou escrito}{} & \resposta{Teste ou verificação executada}{} \\\midrule
+\resposta{Arquivo, módulo ou versão}{} & \resposta{RF}{} & \resposta{O que foi gerado, alterado ou escrito}{} & \resposta{Teste ou verificação executada}{} \\\midrule
+\resposta{Arquivo, módulo ou versão}{} & \resposta{RF}{} & \resposta{O que foi gerado, alterado ou escrito}{} & \resposta{Teste ou verificação executada}{} \\
+\bottomrule\end{xltabular}}
+\textbf{Integração e alterações na arquitetura:}\par
+\resposta{Descreva problemas de compatibilidade, mudanças de interface, integração das partes e como foram resolvidos.}{}
+
+\section{Engenharia de Prompt: interações e refinamentos}
+\orientacao{Selecione conversas decisivas, preferencialmente de diferentes etapas como requisitos, arquitetura, implementação ou depuração. Documente prompts REAIS, avaliações e, quando pertinentes, revisões. Não invente respostas, bugs ou iterações.}
+
+% REGISTRO 1: adapte a etapa ao trabalho real. Copie para acrescentar registros.
+\begin{registro}{1}
+\textbf{Etapa, tarefa, ferramenta/modelo e entradas fornecidas:}\par
+\resposta{Ex.: esclarecimento do sistema, requisitos ou arquitetura. Que material a IA recebeu?}{}\par
+\textbf{Estratégia de Engenharia de Prompt e justificativa:}\par
+\resposta{Ex.: entrevista guiada, papel, decomposição, few-shot, grounding ou formato de saída. Explique a escolha.}{}\par
+\textbf{Prompt inicial utilizado:}
+\begin{promptbloco}
+[Substitua por um prompt REAL usado pelo grupo.]
+\end{promptbloco}
+\textbf{Resposta obtida e avaliação:}\par
+\resposta{O que a IA propôs? Como a equipe verificou precisão, completude, interfaces ou coerência com os requisitos?}{}\par
+\textbf{Problemas identificados, correção ou decisão de aceitação:}\par
+\resposta{Descreva problema concreto ou por que a resposta foi considerada adequada.}{}\par
+\textbf{Prompt revisado, se houve:}
+\begin{promptbloco}
+[Substitua por um prompt revisado REAL, ou remova se nao houve revisao.]
+\end{promptbloco}
+\textbf{Novo resultado e evidências:}\par
+\resposta{Compare com a saída anterior. Informe arquivo, decisão, teste ou verificação que sustenta a conclusão. Se não houve revisão, indique não aplicável.}{}
+\end{registro}
+
+\vspace{1cm}
+\section{Testes, depuração e verificação dos requisitos}
+\orientacao{Registre testes EXECUTADOS, não apenas sugeridos. Mostre estado inicial, ação, resultado esperado, resultado observado e situação. Inclua casos típicos e de fronteira relevantes.}
+{\small\renewcommand{\arraystretch}{1.28}
+\begin{xltabular}{\linewidth}{@{}p{0.09\linewidth}p{0.11\linewidth}Y Y p{0.15\linewidth}@{}}
+\toprule Teste & RF & Estado inicial e ação & Esperado / observado & Resultado\\\midrule
+\endfirsthead\toprule Teste & RF & Estado inicial e ação & Esperado / observado & Resultado\\\midrule\endhead
+T01 & \resposta{RF01}{} & \resposta{Situação típica e ação}{} & \resposta{Esperado: ... Observado: ...}{} & \resposta{Passou / falhou}{} \\\midrule
+T02 & \resposta{RF01}{} & \resposta{Caso de fronteira e ação}{} & \resposta{Esperado: ... Observado: ...}{} & \resposta{Passou / falhou}{} \\\midrule
+T03 & \resposta{RF02}{} & \resposta{Situação e ação}{} & \resposta{Esperado: ... Observado: ...}{} & \resposta{Passou / falhou}{} \\\midrule
+T04 & \resposta{RF03}{} & \resposta{Situação e ação}{} & \resposta{Esperado: ... Observado: ...}{} & \resposta{Passou / falhou}{} \\
+\bottomrule\end{xltabular}}
+
+
+\vspace{1cm}
+\section{Execução, produto final e avaliação}
+\orientacao{Forneça instruções verificáveis para que outra pessoa possa instalar ou acessar a aplicação. Não inclua credenciais reais nem afirme que algo foi executado sem evidência.}
+\textbf{Ambiente e dependências:}\par
+\resposta{SO, versão de runtime, bibliotecas, serviços necessários e restrições conhecidas.}{}\par
+\textbf{Instalação e inicialização:}\par
+\resposta{Apresente comandos reais de instalação, execução e configuração, ou URL e instruções para acesso quando for aplicação hospedada. Inclua dados de exemplo e variáveis de ambiente fictícias, se necessário.}{}\par
+\textbf{Roteiro de demonstração:}\par
+\resposta{Explique uma sequência curta de ações que evidencia as funcionalidades principais e os RF associados.}{}\par
+\textbf{Avaliação do resultado entregue:}\par
+\resposta{Quais requisitos foram atendidos e quais parcialmente atendidos ou não atendidos? Apresente evidências. Não confunda geração de código com funcionamento confirmado.}{}
+
+% Opcional. Substitua pelo caminho de imagem real.
+% \figurarelatorio{imagens/resultado-final.png}{Captura opcional do software em funcionamento.}
+
+\section{Dificuldades, decisões, refinamentos e limitações}
+\textbf{Principais dificuldades e decisões:}\par
+\resposta{Que problemas surgiram, como foram diagnosticados e por que certas soluções foram escolhidas?}{}\par
+\textbf{Refinamentos efetivamente realizados:}\par
+\resposta{Quais alterações foram feitas no escopo, nos requisitos, nos prompts, na arquitetura ou no código? Qual efeito observado?}{}\par
+\textbf{Limitações da versão final:}\par
+\resposta{Quais comportamentos não foram implementados ou não foram suficientemente testados? Quais condições restringem o funcionamento?}{}
+
+\section{Discussão ética e responsabilidade técnica}
+\orientacao{Produza uma análise específica ao software desenvolvido. Cite situações observadas, riscos pertinentes e ações de mitigação. Não se limite a um texto genérico sobre IA.}
+\textbf{Questões orientadoras:} Como a equipe verificou o código produzido com IA e assumiu responsabilidade por sua qualidade? Houve riscos de segurança ou privacidade? Foram usados trechos de terceiros, modelos, bibliotecas ou recursos com licenças específicas? Como foram tratados vieses, limitações e transparência sobre a participação da IA?\par
+\resposta{Discuta riscos concretos, decisões humanas, medidas adotadas e eventuais questões ainda pendentes.}{}
+
+\vspace{1cm}
+\section{Conclusões e aprendizados}
+\orientacao{Sintetize o produto obtido e o aprendizado sobre Engenharia de Prompt para desenvolvimento de software.}
+\resposta{Indique os principais resultados, o que funcionou ou não no uso de IA, quais etapas exigiram maior intervenção humana e o que seria melhorado em uma continuação.}{}
+
+\section{Checklist de entrega}
+\begin{itemize}[label=$\square$]
+    \item Produto funcional, com código-fonte completo e link ou arquivo acessível.
+    \item Instruções de instalação, execução e demonstração verificadas.
+    \item Equipe e contribuições identificadas.
+    \item Problema, escopo, requisitos e critérios de aceitação documentados.
+    \item Planejamento, arquitetura, implementação e integração descritos.
+    \item Ferramentas, modelos, estratégias e prompts relevantes registrados.
+    \item Testes executados, resultados observados, depuração e reexecuções relatados quando aplicáveis.
+    \item Avaliação crítica, limitações, discussão ética e conclusões preenchidas.
+    \item Figuras, registros complementares e links finais conferidos.
+\end{itemize}
+\end{document}
