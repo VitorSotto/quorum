@@ -1,23 +1,13 @@
 % RELATORIO DO TRABALHO T3
 % Aplicacoes de IA Generativa (1004767) - 2026/2
-%
-% COMO PREENCHER:
-% 1. Em \resposta{orientacao}{}, escreva o conteudo no SEGUNDO argumento.
-% 2. Em promptbloco, substitua o texto de exemplo pelo prompt realmente usado.
-%    O ambiente aceita caracteres especiais como %, _, #, &, $, { e }.
-% 3. Acrescente/remova linhas nas tabelas conforme o projeto real.
-% 4. Imagens opcionais podem ser inseridas com \figurarelatorio{arquivo}{legenda}.
-% 5. Use \url{https://...} para links. Nao exponha tokens ou senhas.
-% 6. Ao concluir, altere \rascunhotrue para \rascunhofalse e remova
-%    prompts de exemplo, blocos vazios e linhas nao utilizadas.
 
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage[brazil]{babel}
+\usepackage[brazilian]{babel}
 \usepackage{lmodern}
 \usepackage[a4paper,margin=24mm,headheight=15pt,headsep=10mm,footskip=11mm]{geometry}
-\usepackage{amssymb,microtype,xcolor,tabularx,xltabular,array,booktabs,enumitem,graphicx,needspace,lastpage,fancyhdr,titlesec,hyperref,tcolorbox,etoolbox,fvextra}
+\usepackage{amssymb,microtype,xcolor,tabularx,xltabular,array,booktabs,enumitem,graphicx,needspace,lastpage,fancyhdr,titlesec,hyperref,tcolorbox,etoolbox}
 \tcbuselibrary{breakable}
 
 \definecolor{deepblue}{HTML}{26465F}
@@ -35,15 +25,15 @@
 \titlespacing*{\subsection}{0pt}{8pt}{3pt}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small Aplicações de IA Generativa --- 1004767}
-\fancyhead[R]{\small Trabalhos práticos}
+\fancyhead[R]{\small Trabalho T3 --- Quorum}
 \renewcommand{\headrulewidth}{0.35pt}
 \fancyfoot[C]{\small\thepage\ / \pageref{LastPage}}
 \renewcommand{\footrulewidth}{0pt}
 \emergencystretch=2em
 
-% Mude para \rascunhofalse ao finalizar. Orientacoes e campos sem resposta desaparecem.
+% Versao final (orientacoes e placeholders ocultos).
 \newif\ifrascunho
-\rascunhotrue
+\rascunhofalse
 \newcommand{\cabecalho}[2]{%
   \begin{center}
     {\small\bfseries UNIVERSIDADE FEDERAL DE SÃO CARLOS}\\[10pt]
@@ -55,7 +45,7 @@
 \newcommand{\orientacao}[1]{\ifrascunho{\small\itshape\color{notegray}#1}\par\fi}
 \newcommand{\resposta}[2]{\ifstrempty{#2}{\ifrascunho\textcolor{notegray}{\textit{[#1]}}\fi}{#2}}
 \newtcolorbox{caixatexto}{breakable,colback=white,colframe=linegray,boxrule=0.45pt,arc=0mm,left=8pt,right=8pt,top=7pt,bottom=7pt,before skip=5pt,after skip=7pt}
-\DefineVerbatimEnvironment{promptbloco}{Verbatim}{fontsize=\small,breaklines=true,breakanywhere=true,frame=single,rulecolor=\color{linegray},framesep=2.5mm}
+\newtcolorbox{promptbloco}{breakable,colback=white,colframe=linegray,boxrule=0.45pt,arc=0mm,left=7pt,right=7pt,top=6pt,bottom=6pt,before skip=4pt,after skip=6pt,fontupper=\small\ttfamily\raggedright}
 \newcommand{\figurarelatorio}[2]{%
   \IfFileExists{#1}{%
     \begin{center}\includegraphics[width=0.9\linewidth,height=0.36\textheight,keepaspectratio]{#1}\par{\small\color{notegray}#2}\end{center}
@@ -67,206 +57,319 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newenvironment{registro}[1]{%
   \Needspace{9\baselineskip}\subsection{Registro #1: interação, avaliação e refinamento}
-  \orientacao{Selecione uma interação real e relevante. Identifique arquivos fornecidos, versões de prompts, avaliação e decisões humanas. Se não houve revisão, justifique a aceitação e remova o segundo prompt.}
+  \orientacao{Selecione uma interação real e relevante.}
 }{}
 
 \begin{document}
 \cabecalho{Trabalho T3 - Relatório}{IA Generativa para Desenvolvimento de Software}
 
-\textbf{Nome da aplicação:} \resposta{Informe o nome do software.}{}\par
-\textbf{Código-fonte / repositório:} \resposta{Informe o arquivo ou link acessível.}{}\par
-\textbf{Arquivos e evidências complementares:} \resposta{Testes, capturas, vídeos opcionais ou registros adicionais.}{}
+\textbf{Nome da aplicação:} \resposta{Nome}{Quorum --- Controle de Faltas e Notas Acadêmicas (Local-First)}\par
+\textbf{Código-fonte / repositório:} \resposta{Link}{\url{https://github.com/VitorSotto/quorum}}\par
+\textbf{Demo Web (planejada na Vercel):} \resposta{Demo}{\url{https://quorum.vitorsotto.com} (exportação estática \texttt{out/} gerada e validada localmente; criação do projeto na Vercel e publicação previstas como etapa final de hospedagem)}\par
+\textbf{Arquivos e evidências complementares:} \resposta{Evidencias}{\texttt{PROJETO.md} (especificação e arquitetura), \texttt{DEVLOG.md} (diário factual e tabela \texttt{T01}--\texttt{T21}), \texttt{README.md} (instalação, execução e roteiro), \texttt{design-system/quorum/MASTER.md} (diretriz visual), \texttt{docs/superpowers/plans/2026-12-17-quorum-implementation.md} (plano incremental), 9 suites Vitest (64 testes) e 6 testes nativos em Rust (\texttt{cargo test}).}
 
 \section{Equipe e contribuições}
 {\small\renewcommand{\arraystretch}{1.35}
-\begin{xltabular}{\linewidth}{@{}p{0.15\linewidth}p{0.29\linewidth}Y@{}}
+\begin{xltabular}{\linewidth}{@{}p{0.14\linewidth}p{0.28\linewidth}Y@{}}
 \toprule RA & Nome completo & Responsabilidades e contribuições\\\midrule
 \endfirsthead\toprule RA & Nome completo & Responsabilidades e contribuições\\\midrule\endhead
-\resposta{RA}{} & \resposta{Nome do estudante}{} & \resposta{Etapas, arquivos e decisões em que atuou}{} \\\midrule
-\resposta{RA}{} & \resposta{Nome do estudante}{} & \resposta{Etapas, arquivos e decisões em que atuou}{} \\\midrule
-\resposta{RA}{} & \resposta{Nome do estudante}{} & \resposta{Etapas, arquivos e decisões em que atuou}{} \\\midrule
-\resposta{RA}{} & \resposta{Nome do estudante}{} & \resposta{Etapas, arquivos e decisões em que atuou}{} \\
+858183 & Vitor Sotto Rodrigues & Especificação do domínio e regras reais de faltas/calendário (\texttt{PROJETO.md}), condução das interações com IA e escolha do Design System, configuração do ambiente Windows/MSVC/Tauri, auditoria empírica da UI e do executável Desktop (\texttt{quorum.exe}), integração Git e revisão final. \\\midrule
+859433 & Luca Kenji Bannai & Levantamento de requisitos acadêmicos, validação das fórmulas de notas e cenários de fronteira do parser e do Simulador de Meta (\texttt{src/core/}), revisão dos testes automatizados e verificação do fluxo de backup/restauração JSON. \\\midrule
+858180 & Kaio Nicholas Da Silva Garcia & Apoio à definição de UX/usabilidade (grade semanal, alertas de feriados, modos claro/escuro e Landing Page), validação de cenários de uso ponta a ponta na versão Web/Desktop e consolidação da documentação (\texttt{README.md}, \texttt{DEVLOG.md} e relatório). \\
 \bottomrule\end{xltabular}}
 
 \section{Problema, proposta e objetivos}
-\orientacao{Apresente o problema concreto antes de explicar as ferramentas. Descreva para quem o programa foi construído e o que sua versão entregue efetivamente resolve.}
 \textbf{Problema ou necessidade:}\par
-\resposta{Qual problema se deseja resolver e em que situação ele ocorre?}{}\par
+\resposta{Problema}{Estudantes universitários cursam simultaneamente múltiplas disciplinas com critérios heterogêneos de aprovação: cada disciplina combina carga horária própria, frequência mínima obrigatória (tipicamente 75\%) e regras de nota muito variadas --- médias aritméticas, ponderadas, provas substitutivas (\texttt{max(P1, SUB)}), listas com média interna (\texttt{avg(L1, L2)}) e bônus com teto (\texttt{clamp(..., 0, 10)}). Além disso, na rotina universitária, faltas ocorrem por aula ou dia letivo inteiro e o total real de aulas do semestre depende das datas de início/fim, da grade semanal e dos feriados. Planilhas improvisadas quebram facilmente, portais institucionais raramente oferecem simulação de meta offline e aplicativos em nuvem exigem login, conexão constante e exposição de dados acadêmicos pessoais.}\par
+
 \textbf{Público-alvo e cenário de uso:}\par
-\resposta{Quem utiliza o programa? Descreva uma tarefa típica do usuário.}{}\par
+\resposta{Publico}{Estudantes de graduação e pós-graduação. Em um cenário típico, no início do semestre o estudante cadastra o período (ex.: \texttt{2026/2}) com datas de início/fim, importa os feriados nacionais calculados localmente, ajusta recessos da universidade e cadastra suas disciplinas informando a grade semanal (dias da semana e quantidade de aulas por dia), duração por aula, frequência mínima e fórmula de notas do plano de ensino. Ao longo do semestre, consulta a grade semanal, registra faltas por data para monitorar a margem de aulas inteiras restantes e lança notas parciais. Antes da última avaliação pendente, utiliza o Simulador de Meta para descobrir a nota mínima necessária para aprovação. Quando precisa migrar de máquina, exporta e restaura um backup JSON local.}\par
+
 \textbf{Objetivo da aplicação:}\par
-\resposta{O que o software deve permitir fazer?}{}\par
+\resposta{Objetivo}{Entregar um aplicativo \textit{local-first} (100\% offline), rápido, auditável e visualmente polido que compartilhe uma única base de domínio e interface entre dois modos de execução por meio do padrão Adapter/Repository: (1) aplicativo Desktop nativo (principal) em Tauri v2 + Rust + SQLite local, e (2) Landing Page + Demo Web (apresentação) em Next.js Static Export com persistência local via IndexedDB, garantindo segurança rigorosa no avaliador de fórmulas por meio de um parser próprio (Recursive Descent) sem \texttt{eval()} ou \texttt{new Function()}.}\par
+
 \textbf{Escopo da versão entregue:}\par
-\resposta{Quais funcionalidades foram incluídas e quais ficaram explicitamente de fora?}{}
+\resposta{Escopo}{\textbf{Incluído no MVP entregue:} CRUD de semestres com calendário letivo (\texttt{startDate}/\texttt{endDate}), cálculo offline de feriados nacionais brasileiros (fixos e móveis via algoritmo de Páscoa) e feriados/recessos customizáveis; CRUD de disciplinas em modo \texttt{calendar} (grade semanal descontando feriados) ou \texttt{manual}; visualização da grade semanal consolidada; lançamento/edição/exclusão de faltas por aula inteira com pré-preenchimento pela grade, alertas não-bloqueantes de feriado/dia fora da grade e status visual (\textit{Seguro}, \textit{Atenção}, \textit{Reprovado}); motor de notas com variáveis customizáveis, Modo Guiado (aritmética/ponderada) e Modo Fórmula Livre (parser seguro próprio); Simulador de Meta para 1 variável pendente; Modo Demonstração atômico com confirmação; exportação/importação de backup JSON versionado (\texttt{schemaVersion: 1}); alternância automática de adaptador (SQLite no Desktop, IndexedDB na Web); Landing Page (\texttt{/}) com demonstração ao vivo do parser e tema Claro/Escuro.\par
+\textbf{Explicitamente fora de escopo:} autenticação, contas de usuário, backend em nuvem ou Supabase; scraping ou integração com portais universitários (ex.: SIGAA); armazenamento de credenciais, tokens ou segredos em código, prompts ou Git.}
 
 \section{Planejamento e evolução do projeto}
-\orientacao{Relate como a equipe definiu o problema, comparou ideias e selecionou uma versão funcional viável. Registre os resultados de cada etapa. O planejamento pode ter sido revisto durante o desenvolvimento.}
 \textbf{Alternativas consideradas e decisão de escopo:}\par
-\resposta{Quais ideias ou variações foram avaliadas? Por que a equipe escolheu a solução desenvolvida?}{}\par
+\resposta{Alternativas}{Na Fase 1, a equipe avaliou três alternativas arquiteturais: (A) repositório único Next.js (\texttt{output: "export"}) + \texttt{src-tauri/} com comandos Rust tipados sobre \texttt{rusqlite}; (B) monorepo com pacotes separados via workspaces; e (C) Tauri com \texttt{tauri-plugin-sql} executando SQL diretamente no frontend. Escolheu-se a alternativa (A) porque evita boilerplate desnecessário para uma UI única compartilhada, mantém o SQL e as transações ACID encapsulados no backend Rust (viabilizando testes nativos com \texttt{cargo test} em SQLite em memória) e garante paridade estrita com o adaptador IndexedDB. Também foi revisado e refinado o modelo de faltas antes de qualquer linha de código: em vez de um contador simples de faltas, incorporou-se o calendário do semestre, feriados e grade semanal por dia.}\par
+
 \textbf{Estratégia de desenvolvimento:}\par
-\resposta{Descreva a ordem das atividades e se houve versões incrementais, por exemplo V1, V2, V3. Não invente versões que não existiram.}{}
+\resposta{Estrategia}{O projeto seguiu um processo rigoroso em 3 fases e 5 marcos incrementais sob TDD (\textit{Test-Driven Development}), com portões explícitos de validação e aprovação humana antes de cada commit (\textit{Conventional Commits}) e registro contínuo em \texttt{DEVLOG.md}: Fase 1 (leitura das referências, setup Git/\texttt{.gitignore}, especificação em \texttt{PROJETO.md}), Fase 2 (plano detalhado em \texttt{docs/superpowers/plans/}), e Fase 3 dividida em 5 marcos --- Marco 1 (domínio puro e parser seguro), Marco 2 (contrato de repositório e IndexedDB), Marco 3 (ideação visual com 3 propostas, Design System, Landing Page e App Web + auditoria de 16 pontos), Marco 4 (backend Rust/Tauri/SQLite e adaptador Desktop) e Marco 5 (revisão da branch inteira, builds finais, auditoria do executável \texttt{quorum.exe}, \texttt{README.md} e evidências finais).}
 
 {\small\renewcommand{\arraystretch}{1.3}
-\begin{xltabular}{\linewidth}{@{}p{0.16\linewidth}Y p{0.23\linewidth}p{0.23\linewidth}@{}}
-\toprule Etapa / versão & Objetivo e entrega prevista & Apoio de IA & Resultado ou decisão da equipe\\\midrule
-\endfirsthead\toprule Etapa / versão & Objetivo e entrega prevista & Apoio de IA & Resultado ou decisão da equipe\\\midrule\endhead
-\resposta{Etapa}{} & \resposta{Tarefa, funcionalidade ou artefato}{} & \resposta{Como a IA auxiliou}{} & \resposta{Entrega e avaliação}{} \\\midrule
-\resposta{Etapa}{} & \resposta{Tarefa, funcionalidade ou artefato}{} & \resposta{Como a IA auxiliou}{} & \resposta{Entrega e avaliação}{} \\\midrule
-\resposta{Etapa}{} & \resposta{Tarefa, funcionalidade ou artefato}{} & \resposta{Como a IA auxiliou}{} & \resposta{Entrega e avaliação}{} \\\midrule
-\resposta{Etapa}{} & \resposta{Tarefa, funcionalidade ou artefato}{} & \resposta{Como a IA auxiliou}{} & \resposta{Entrega e avaliação}{} \\
+\begin{xltabular}{\linewidth}{@{}p{0.15\linewidth}Y p{0.22\linewidth}p{0.25\linewidth}@{}}
+\toprule Etapa / marco & Objetivo e entrega prevista & Apoio de IA & Resultado ou decisão da equipe\\\midrule
+\endfirsthead\toprule Etapa / marco & Objetivo e entrega prevista & Apoio de IA & Resultado ou decisão da equipe\\\midrule\endhead
+Fase 1 & Leitura de \texttt{descrição.pdf}/\texttt{relatorio.tex}, \texttt{.gitignore}, setup local e \texttt{PROJETO.md}. & Análise dos requisitos, rascunho técnico e \textit{builder-check}. & Equipe corrigiu o modelo de faltas (aulas inteiras, calendário e feriados) e impôs gate visual pré-Marco 3. Commit \texttt{4955b57}. \\\midrule
+Fase 2 & Plano incremental de 5 marcos e 13 tarefas com 5 focos de revisão. & Decomposição em tarefas TDD e contratos entre módulos. & Aprovada execução incremental nativa com revisão ao final. Commit \texttt{a611469}. \\\midrule
+Marco 1 & Domínio puro (\texttt{src/core/}), calendário/feriados BR, parser seguro, simulador e backup. & Implementação guiada por testes Vitest e checagem \texttt{RNF01}. & 54/54 testes Vitest e \texttt{typecheck} aprovados; corrigidos \texttt{pnpm-workspace.yaml} e literal \texttt{as const} em \texttt{seed.ts}. Commit \texttt{f63cc4c}. \\\midrule
+Marco 2 & Contrato \texttt{QuorumRepository}, \texttt{IndexedDbRepository} e detector de runtime. & Escrita dos testes com \texttt{fake-indexeddb} e implementação transacional. & 60/60 testes Vitest aprovados (CRUD, cascade e rejeição atômica de backup). Commit \texttt{fe466ba}. \\\midrule
+Marco 3 & Ideação visual (3 protótipos), Design System, Landing (\texttt{/}) e App Web (\texttt{/app}). & Geração de 3 prévias visuais, setup \texttt{shadcn/ui} e auditoria de 16 pontos. & Equipe escolheu Opção B (\textit{Bento Moderno}) + tema escuro; 16 achados corrigidos e validados em browser real. Commit \texttt{2804d77}. \\\midrule
+Marco 4 & Backend Rust/Tauri v2 + SQLite (\texttt{rusqlite}) e \texttt{TauriSqliteRepository}. & Modelagem SQLite, comandos IPC, testes \texttt{cargo test} e adaptador TS. & 62/62 Vitest + 5/5 Rust aprovados após instalação do MSVC Build Tools em \texttt{D:\textbackslash VS\textbackslash BuildTools}. Commit \texttt{17a744d}. \\\midrule
+Marco 5 & Revisão completa da branch, builds finais, auditoria de \texttt{quorum.exe}, \texttt{README.md} e \texttt{DEVLOG.md}. & Revisão independente, correções TDD, build release e auditoria CDP/\texttt{dumpbin}. & 2 bugs críticos + 7 importantes corrigidos; 64/64 Vitest + 6/6 Rust; \texttt{out/} + MSI/NSIS PT-BR gerados e auditados. Commits \texttt{1d10cc0}, \texttt{8334e6e} e \texttt{088dbf1}. \\
 \bottomrule\end{xltabular}}
 
 \section{Requisitos funcionais e critérios de aceitação}
-\orientacao{Especifique comportamentos observáveis. Relacione cada requisito a entradas, eventos, regras e resultados esperados. Use identificadores estáveis RF01, RF02 etc. Ajuste a quantidade de linhas ao projeto.}
-{\small\renewcommand{\arraystretch}{1.3}
-\begin{xltabular}{\linewidth}{@{}p{0.11\linewidth}Y p{0.33\linewidth}@{}}
+{\small\renewcommand{\arraystretch}{1.28}
+\begin{xltabular}{\linewidth}{@{}p{0.09\linewidth}Y p{0.34\linewidth}@{}}
 \toprule ID & Requisito funcional & Critério de aceitação verificável\\\midrule
 \endfirsthead\toprule ID & Requisito funcional & Critério de aceitação verificável\\\midrule\endhead
-RF01 & \resposta{Diante de uma ação, o programa deve...}{} & \resposta{Estado inicial, ação e resultado esperado}{} \\\midrule
-RF02 & \resposta{Descreva um comportamento relevante}{} & \resposta{Como verificar que foi atendido}{} \\\midrule
-RF03 & \resposta{Descreva um comportamento relevante}{} & \resposta{Como verificar que foi atendido}{} \\\midrule
-RF04 & \resposta{Descreva um comportamento relevante}{} & \resposta{Como verificar que foi atendido}{} \\\midrule
-RF05 & \resposta{Descreva um comportamento relevante}{} & \resposta{Como verificar que foi atendido}{} \\
-\bottomrule
-\end{xltabular}}
-
+RF01 & \textbf{Gestão de semestres, calendário e feriados:} criar, listar, editar, ativar e excluir semestres com \texttt{startDate}/\texttt{endDate}, importação offline de feriados nacionais brasileiros (fixos e móveis) e customização de feriados/recessos; exclusão em cascata. & Criar \texttt{2026/2} (\texttt{2026-08-03} a \texttt{2026-12-05}), importar feriados (5 nacionais), adicionar recesso \texttt{2026-10-13}; bloquear \texttt{endDate < startDate}; ao excluir, zero registros órfãos. \\\midrule
+RF02 & \textbf{Gestão de disciplinas e grade semanal:} CRUD de disciplinas vinculadas ao semestre com \texttt{hoursPerClass}, grade semanal (\texttt{weekday} + \texttt{classesCount}), \texttt{workloadMode} (\texttt{calendar} ou \texttt{manual}), frequência mínima, média mínima e visão semanal consolidada. & Em modo \texttt{calendar}, somar exatamente dias letivos $\times$ aulas/dia descontando feriados; em modo \texttt{manual}, rejeitar \texttt{totalHours <= 0}; exibir disciplina na grade semanal. \\\midrule
+RF03 & \textbf{Registro de faltas integrado à grade:} adicionar, editar e excluir faltas (\texttt{date}, \texttt{classesMissed} inteiro $\ge 1$, \texttt{note}), pré-preenchendo pela grade do dia e exibindo aviso não-bloqueante para feriados ou dias fora da grade. & Ao selecionar segunda com 2 aulas na grade, sugerir \texttt{2} aulas; ao selecionar \texttt{2026-09-07} (feriado), exibir alerta sem bloquear reposições; histórico ordenado por data. \\\midrule
+RF04 & \textbf{Cálculo de frequência e status visual:} calcular carga efetiva, aulas/horas perdidas, limite permitido, margem em horas e em aulas inteiras restantes (\texttt{remainingClasses}), presença \% e status (\textit{seguro}, \textit{atenção}, \textit{reprovado}). & Em \texttt{60h}/\texttt{2h} (75\%, máx. \texttt{15h}/\texttt{7} aulas): 0 $\to$ 100\%/\textit{seguro}; 7 aulas (\texttt{14h}) $\to$ 76,67\%, 0 aulas restantes/\textit{atenção}; 8 aulas (\texttt{16h}) $\to$ \textit{reprovado}; $>$ 60h trava em 0\% com alerta. \\\midrule
+RF05 & \textbf{Gestão de variáveis de avaliação:} CRUD de variáveis por disciplina (\texttt{name}, \texttt{label}, \texttt{maxGrade > 0}, \texttt{weight >= 0}, \texttt{score} em [0, \texttt{maxGrade}] ou \texttt{null} pendente). & Bloquear identificadores inválidos, duplicados (case-insensitive) e reservados (\texttt{avg}, \texttt{min}, \texttt{max}, \texttt{clamp}, \texttt{\_\_proto\_\_}); persistir alternância lançada/pendente. \\\midrule
+RF06 & \textbf{Motor de notas --- Modo Guiado:} calcular nota via média aritmética ou ponderada, exibindo nota garantida (pendentes $= 0$), potencial máximo (pendentes $= $ \texttt{maxGrade}) e média parcial das lançadas. & Com \texttt{P1=8} (peso 4) e \texttt{P2=null} (máx. 10, peso 6): garantida \texttt{3,20}, potencial \texttt{9,20}, parcial lançadas \texttt{8,00}; soma de pesos 0 retorna \texttt{ZERO\_TOTAL\_WEIGHT}. \\\midrule
+RF07 & \textbf{Motor de notas --- Modo Fórmula Livre:} avaliar expressões com \texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}, unários, parênteses, variáveis e funções \texttt{avg}, \texttt{min}, \texttt{max}, \texttt{clamp} com parser Recursive Descent próprio (sem \texttt{eval}/\texttt{new Function}). & Avaliar \texttt{0.4 * max(P1, SUB) + 0.4 * P2 + 0.2 * avg(L1, L2)} com \texttt{P1=5, SUB=8, P2=7, L1=9, L2=7} $\to$ \texttt{7,60}; rejeitar divisão por zero, função desconhecida e complexidade excessiva. \\\midrule
+RF08 & \textbf{Simulador de Meta:} com exatamente 1 variável utilizada pendente, calcular a menor nota em [0, \texttt{maxGrade}] (precisão \texttt{0,01} arredondada para cima) para atingir a média, ou classificar como \textit{já aprovado} ou \textit{impossível}. & Na fórmula de RF07 com \texttt{SUB} pendente: \texttt{P2=4, L1=8, L2=8} $\to$ \texttt{SUB $\ge$ 7,00}; \texttt{P2=7} $\to$ \textit{já aprovado}; \texttt{P2=0, L1=0, L2=0} $\to$ \textit{impossível}; variável ausente retorna \texttt{UNKNOWN\_VARIABLE}. \\\midrule
+RF09 & \textbf{Modo Demonstração (Seed):} popular atomicamente semestre de exemplo (\texttt{2026/2}) cobrindo os 3 status de frequência, Modo Guiado e Fórmula Livre simulável, exigindo confirmação se já houver dados. & Acionar \textit{Modo Demonstração}: em base vazia carrega imediatamente; em base populada abre diálogo de confirmação recomendando exportar backup antes. \\\midrule
+RF10 & \textbf{Exportação e importação JSON:} exportar base completa em JSON versionado (\texttt{schemaVersion: 1}) e restaurar atomicamente após validação estrita de schema e chaves estrangeiras. & Round-trip restaura dados idênticos; JSON malformado, versão incompatível, FK órfã ou arrays corrompidos (\texttt{holidays: [null]}) são rejeitados preservando a base atual. \\\midrule
+RF11 & \textbf{Persistência local-first via Adapter/Repository:} alternar automaticamente entre \texttt{TauriSqliteRepository} (Desktop) e \texttt{IndexedDbRepository} (Web) sob o mesmo contrato \texttt{QuorumRepository}. & Mesma UI e domínio executando CRUD e persistindo offline após reinício no navegador (IndexedDB) e no app nativo (\texttt{quorum.sqlite3}). \\\midrule
+RF12 & \textbf{Landing Page + Demo Web:} apresentar o software em \texttt{/} com demonstração ao vivo do parser, seção de download Desktop (\texttt{NEXT\_PUBLIC\_DOWNLOAD\_URL} com fallback) e botão \textit{Testar versão Web} para \texttt{/app}, em Static Export. & \texttt{pnpm build} gera \texttt{out/index.html} e \texttt{out/app/index.html} sem SSR/API routes; navegação \texttt{/} $\to$ \texttt{/app} funcional sem erros de console. \\
+\bottomrule\end{xltabular}}
 
 \section{Arquitetura e tecnologias}
-\orientacao{Descreva a organização real dos componentes e arquivos. Se utilizou PROJETO.md, apresente o caminho e explique o que ele especifica. Explique por que a estrutura escolhida é adequada ao escopo.}
 \textbf{Linguagens, bibliotecas e plataforma:}\par
-\resposta{Indique versões quando conhecidas e justifique as principais escolhas.}{}\par
-\textbf{Visão geral da arquitetura e integração:}\par
-\resposta{Explique quais partes compõem o sistema, o fluxo principal de dados e como os componentes se comunicam.}{}
+\resposta{Stack}{Frontend e domínio implementados em \textbf{TypeScript 5.8} sobre \textbf{Next.js 15.5.31} (\texttt{output: "export"}, \texttt{trailingSlash: true}), \textbf{React 19.1}, \textbf{Tailwind CSS v4.1} e \textbf{shadcn/ui 4.24.1} (\texttt{style: "base-nova"} sobre \texttt{@base-ui/react 1.9.0}, ícones \texttt{lucide-react} e notificações \texttt{sonner}). Persistência Web via \textbf{IndexedDB} (\texttt{idb 8.0.4}) testada com \texttt{fake-indexeddb 6.2.9} sob \textbf{Vitest 3.2.7}. Runtime Desktop implementado em \textbf{Rust 1.100.1} (\texttt{stable-x86\_64-pc-windows-msvc}) com \textbf{Tauri v2.13.1} e \textbf{SQLite} embutido estaticamente via \texttt{rusqlite 0.32.1} (\texttt{bundled}), \texttt{serde} e \texttt{chrono}. Gerenciamento de pacotes em \textbf{Node.js v26.13.1} e \textbf{pnpm 12.29.0}.}\par
 
-{\small\renewcommand{\arraystretch}{1.3}
-\begin{xltabular}{\linewidth}{@{}p{0.27\linewidth}Y p{0.22\linewidth}p{0.15\linewidth}@{}}
-\toprule Caminho / componente & Responsabilidade e interface & Dependências principais & Requisitos (RF)\\\midrule
-\endfirsthead\toprule Caminho / componente & Responsabilidade e interface & Dependências principais & Requisitos (RF)\\\midrule\endhead
-\resposta{Arquivo ou módulo}{} & \resposta{O que faz e como é utilizado}{} & \resposta{Do que depende}{} & \resposta{RF}{} \\\midrule
-\resposta{Arquivo ou módulo}{} & \resposta{O que faz e como é utilizado}{} & \resposta{Do que depende}{} & \resposta{RF}{} \\\midrule
-\resposta{Arquivo ou módulo}{} & \resposta{O que faz e como é utilizado}{} & \resposta{Do que depende}{} & \resposta{RF}{} \\\midrule
-\resposta{Arquivo ou módulo}{} & \resposta{O que faz e como é utilizado}{} & \resposta{Do que depende}{} & \resposta{RF}{} \\\midrule
-\resposta{Arquivo ou módulo}{} & \resposta{O que faz e como é utilizado}{} & \resposta{Do que depende}{} & \resposta{RF}{} \\
+\textbf{Visão geral da arquitetura e integração:}\par
+\resposta{Arquitetura}{O arquivo \texttt{PROJETO.md} na raiz do repositório atuou como contrato único de engenharia, especificando \texttt{RF01}--\texttt{RF12}, \texttt{RNF01}--\texttt{RNF06}, gramática EBNF do parser, algoritmo do simulador, matriz de erros, interface \texttt{QuorumRepository} e schema SQLite. A aplicação divide-se em quatro camadas estritas: (1) \textbf{Domínio Puro} (\texttt{src/core/}), livre de I/O e React, responsável por validações, calendário civil UTC e feriados, faltas, parser/avaliador de fórmulas, simulador e serialização de backups; (2) \textbf{Camada de Repositório} (\texttt{src/repositories/}), que expõe o contrato único \texttt{QuorumRepository} e instancia \texttt{TauriSqliteRepository} ou \texttt{IndexedDbRepository} via \texttt{detectRuntime()}; (3) \textbf{Interface e Estado} (\texttt{src/hooks/use-quorum.tsx}, \texttt{src/components/}, \texttt{src/app/}), compartilhada integralmente entre Web e Desktop; e (4) \textbf{Backend Nativo Rust} (\texttt{src-tauri/src/}), que executa comandos IPC tipados sobre SQLite com integridade referencial (\texttt{PRAGMA foreign\_keys = ON}, \texttt{ON DELETE CASCADE}, \texttt{WAL} e \texttt{busy\_timeout = 5000}) e CSP local restritiva.}
+
+{\small\renewcommand{\arraystretch}{1.28}
+\begin{xltabular}{\linewidth}{@{}p{0.28\linewidth}Y p{0.21\linewidth}p{0.14\linewidth}@{}}
+\toprule Caminho / componente & Responsabilidade e interface & Dependências principais & Requisitos\\\midrule
+\endfirsthead\toprule Caminho / componente & Responsabilidade e interface & Dependências principais & Requisitos\\\midrule\endhead
+\texttt{src/core/calendar.ts}, \texttt{attendance.ts}, \texttt{validation.ts} & Calendário civil UTC, Páscoa (Meeus-Jones-Butcher), feriados BR offline, carga efetiva, faltas por aula inteira e validações de domínio. & Apenas TypeScript puro (\texttt{types.ts}). & RF01--RF04 \\\midrule
+\texttt{src/core/formula/\{lexer, parser, evaluator\}.ts} & Lexer, parser Recursive Descent (limites 500 chars / profundidade 32 / 32 args) e avaliador AST seguro sem \texttt{eval}. & Apenas TypeScript puro (\texttt{types.ts}). & RF07, RNF01 \\\midrule
+\texttt{src/core/grades.ts}, \texttt{simulator.ts}, \texttt{backup.ts}, \texttt{seed.ts} & Motor guiado/fórmula, Simulador de Meta (varredura $N=200$ + busca binária), validação de backup v1 e seed \texttt{2026/2}. & \texttt{src/core/formula/}, \texttt{validation.ts}. & RF05--RF10 \\\midrule
+\texttt{src/repositories/\{types, indexeddb, tauri, runtime\}.ts} & Contrato \texttt{QuorumRepository}, adaptador IndexedDB, adaptador Tauri IPC e detecção automática de runtime. & \texttt{idb}, \texttt{@tauri-apps/api}, \texttt{src/core/backup.ts}. & RF01--RF11 \\\midrule
+\texttt{src/hooks/use-quorum.tsx}, \texttt{src/components/}, \texttt{src/app/} & Estado reativo com guarda anti-corrida, Landing Page (\texttt{/}), Dashboard Bento Moderno (\texttt{/app}) e tema Claro/Escuro. & React 19, Next.js 15, \texttt{shadcn/ui}, \texttt{src/core/}, \texttt{repositories/}. & RF01--RF12, RNF04 \\\midrule
+\texttt{src-tauri/src/\{models, db, commands, lib\}.rs} & Modelos camelCase, schema SQLite com cascata/transações e 17 comandos Tauri IPC (\texttt{tauri.conf.json}, \texttt{capabilities/default.json}). & \texttt{tauri 2}, \texttt{rusqlite} (\texttt{bundled}), \texttt{serde}, \texttt{chrono}. & RF11, RNF02 \\
 \bottomrule\end{xltabular}}
 
-\vspace{1cm}
+\vspace{0.5cm}
 \textbf{Principal decisão de arquitetura e justificativa:}\par
-\resposta{Explique uma decisão relevante, as alternativas consideradas e seu impacto sobre integração ou testes.}{}
-
-% Opcional: substitua o caminho e mantenha apenas quando houver uma figura real.
-% \figurarelatorio{imagens/arquitetura.png}{Diagrama opcional da arquitetura ou da organização dos componentes.}
+\resposta{DecisaoArq}{A adoção do padrão \textbf{Adapter/Repository} em repositório único com comandos Rust tipados sobre \texttt{rusqlite} (em vez de monorepo ou \texttt{tauri-plugin-sql}) foi a decisão estrutural mais impactante. Ela garantiu: (1) zero duplicação das regras de negócio, já que Web e Desktop executam exatamente \texttt{src/core/}; (2) isolamento completo do SQL e das transações atômicas no backend Rust, permitindo testar o banco real com \texttt{cargo test} em 0,01s sem janela gráfica; e (3) paridade rigorosa de contratos JSON em \texttt{camelCase} entre IndexedDB e SQLite, reduzindo falhas de integração.}
 
 \section{Ferramentas, modelos e contexto fornecido à IA}
-\orientacao{Inclua modelos generativos e ferramentas convencionais. Indique versões conhecidas e as tarefas em que foram empregados. Diferencie o contexto realmente fornecido de informações presumidas.}
-{\small\renewcommand{\arraystretch}{1.3}
-\begin{xltabular}{\linewidth}{@{}p{0.23\linewidth}p{0.17\linewidth}Y p{0.22\linewidth}@{}}
-\toprule Ferramenta / modelo e versão & Categoria & Finalidade no projeto & Justificativa da escolha\\\midrule
-\endfirsthead\toprule Ferramenta / modelo e versão & Categoria & Finalidade no projeto & Justificativa da escolha\\\midrule\endhead
-\resposta{Nome / versão}{} & \resposta{LLM, IDE etc.}{} & \resposta{Tarefa apoiada}{} & \resposta{Por que foi escolhido}{} \\\midrule
-\resposta{Nome / versão}{} & \resposta{Categoria}{} & \resposta{Tarefa apoiada}{} & \resposta{Justificativa}{} \\\midrule
-\resposta{Nome / versão}{} & \resposta{Categoria}{} & \resposta{Tarefa apoiada}{} & \resposta{Justificativa}{} \\
+{\small\renewcommand{\arraystretch}{1.28}
+\begin{xltabular}{\linewidth}{@{}p{0.24\linewidth}p{0.16\linewidth}Y p{0.22\linewidth}@{}}
+\toprule Ferramenta / modelo & Categoria & Finalidade no projeto & Justificativa\\\midrule
+\endfirsthead\toprule Ferramenta / modelo & Categoria & Finalidade no projeto & Justificativa\\\midrule\endhead
+Antigravity (\texttt{gemini-4-neon}) via T3 Code & Agente / LLM de desenvolvimento & Especificação, planejamento, implementação TDD em TS/Rust, auditorias de código/UI e redação técnica. & Suporte a leitura/edição de arquivos, execução de comandos, subagente revisor e rastreabilidade contínua. \\\midrule
+Skills \texttt{superpowers}, \texttt{ui-ux-pro-max}, \texttt{shadcn}, \texttt{ctx7} & Fluxo de engenharia e docs & Ciclo brainstorming $\to$ plano $\to$ TDD $\to$ code review; geração de 3 propostas visuais; consulta à documentação Tauri v2 e \texttt{shadcn}. & Evitou interfaces genéricas, garantiu consulta a APIs atuais (ex.: \texttt{@base-ui/react}, WiX/NSIS) e manteve disciplina TDD. \\\midrule
+Vitest 3.2.7, \texttt{tsc}, Cargo test, Next.js 15, Tauri CLI 2.13 & Ferramentas convencionais & Validação automatizada de domínio, repositórios, tipagem estática, exportação estática e build/bundling nativo. & Verificação determinística e reprodutível independente do modelo generativo. \\\midrule
+WebView2 CDP, \texttt{dumpbin} (MSVC), Git & Auditoria e versionamento & Inspeção ao vivo do \texttt{quorum.exe} (CSP, IPC, console, rede, downloads), dependências PE e histórico com Conventional Commits. & Evidência empírica real sobre o produto compilado, sem inferências. \\
 \bottomrule\end{xltabular}}
+
 \textbf{Gestão do contexto do projeto:}\par
-\resposta{Quais arquivos, requisitos, trechos de código, contratos e exemplos foram fornecidos à IA em cada etapa? Como se evitou perder decisões ou gerar interfaces incompatíveis?}{}
+\resposta{GestaoContexto}{Na primeira interação, foram fornecidos à IA os arquivos oficiais \texttt{docs/descrição.pdf}, \texttt{docs/relatorio.tex} e \texttt{assets/icon.svg}, além das restrições explícitas de escopo e segurança. A partir disso, manteve-se o contexto ancorado em artefatos versionados no próprio repositório: \texttt{PROJETO.md} (contratos de dados, códigos de erro, gramática EBNF e schema SQLite), \texttt{docs/superpowers/plans/2026-12-17-quorum-implementation.md} (interfaces de entrada/saída de cada tarefa), \texttt{design-system/quorum/MASTER.md} (tokens e layout aprovados) e \texttt{DEVLOG.md} (decisões e resultados observados). Essa ancoragem documental impediu deriva arquitetural entre as sessões e garantiu compatibilidade exata entre os tipos TypeScript e as structs Rust.}
 
 \section{Implementação incremental e integração}
-\orientacao{Explique o que foi efetivamente desenvolvido. Para cada etapa importante, destaque o componente, os requisitos atendidos, sua dependência dos anteriores e como foi integrado. Não é necessário reproduzir todo o código no relatório.}
 \textbf{Sequência de implementação:}\par
-\resposta{Indique a ordem dos arquivos, módulos ou funcionalidades e justifique-a.}{}
+\resposta{Sequencia}{A ordem de implementação priorizou o risco técnico de dentro para fora: primeiro o domínio puro e o parser seguro (Marco 1), permitindo testar todas as regras matemáticas sem UI nem banco; em seguida o contrato \texttt{QuorumRepository} e a persistência Web em IndexedDB (Marco 2); depois a ideação visual e a interface completa sobre dados reais do domínio e IndexedDB (Marco 3); na sequência o backend Rust/SQLite e o adaptador Tauri conectando-se à mesma interface sem alterá-la (Marco 4); e por fim a revisão independente da branch inteira, builds finais, auditoria do executável \texttt{quorum.exe} e documentação reprodutível (Marco 5).}
 
-{\small\renewcommand{\arraystretch}{1.3}
+{\small\renewcommand{\arraystretch}{1.28}
 \begin{xltabular}{\linewidth}{@{}p{0.20\linewidth}p{0.13\linewidth}Y p{0.24\linewidth}@{}}
 \toprule Componente / entrega & Requisitos & Implementação e intervenção humana & Validação antes da integração\\\midrule
 \endfirsthead\toprule Componente / entrega & Requisitos & Implementação e intervenção humana & Validação antes da integração\\\midrule\endhead
-\resposta{Arquivo, módulo ou versão}{} & \resposta{RF}{} & \resposta{O que foi gerado, alterado ou escrito}{} & \resposta{Teste ou verificação executada}{} \\\midrule
-\resposta{Arquivo, módulo ou versão}{} & \resposta{RF}{} & \resposta{O que foi gerado, alterado ou escrito}{} & \resposta{Teste ou verificação executada}{} \\\midrule
-\resposta{Arquivo, módulo ou versão}{} & \resposta{RF}{} & \resposta{O que foi gerado, alterado ou escrito}{} & \resposta{Teste ou verificação executada}{} \\
+Marco 1 --- Domínio e Parser (\texttt{src/core/}) & RF01--RF10, RNF01, RNF05 & Implementação TDD de 12 módulos puros; correção de \texttt{pnpm-workspace.yaml} (\texttt{allowBuilds}) e tipo literal em \texttt{seed.ts}; regra de faltas/calendário definida pelo grupo. & 7 suites Vitest (54/54), \texttt{tsc --noEmit} (0 erros) e busca confirmando 0 chamadas a \texttt{eval}/\texttt{new Function}. \\\midrule
+Marco 2 --- Repositório Web (\texttt{src/repositories/}) & RF01--RF05, RF09--RF11 & Contrato \texttt{QuorumRepository}, \texttt{IndexedDbRepository} com 4 object stores transacionais e \texttt{detectRuntime()}. & 8 suites Vitest (60/60) com \texttt{fake-indexeddb}, incluindo cascade e rollback pré-transacional. \\\midrule
+Marco 3 --- Design System, Landing e App Web & RF01--RF12, RNF04 & Escolha humana da Opção B (\textit{Bento Moderno} + modo escuro); correção de imports \texttt{shadcn@4.24.1} (\texttt{from "cn"} e \texttt{next-themes}); auditoria solicitada pelo grupo corrigindo 16 problemas de UI e validação. & 60/60 Vitest, \texttt{tsc} (0 erros), \texttt{pnpm build} (\texttt{out/index.html} e \texttt{out/app/index.html}) e validação em navegador real (0 erros de console). \\\midrule
+Marco 4 --- Backend Rust/Tauri + SQLite & RF11, RNF02 & Schema SQLite em \texttt{db.rs}, 17 comandos IPC em \texttt{commands.rs}, \texttt{tauri.ts}, ícones via \texttt{pnpm tauri icon} e instalação manual do MSVC Build Tools em \texttt{D:\textbackslash VS\textbackslash BuildTools}. & 62/62 Vitest + 5/5 \texttt{cargo test} (0 warnings) + \texttt{pnpm build} sem quebrar modo Web. \\\midrule
+Marco 5 --- Revisão, Release e Auditoria & RF01--RF12, RNF01--RNF06 & Revisão da branch corrigiu 2 bugs críticos + 7 importantes via TDD; auditoria ao vivo de \texttt{quorum.exe} gerou 3 polimentos (\texttt{WAL}/\texttt{busy\_timeout}, instaladores PT-BR e toast Desktop). & 64/64 Vitest + 6/6 \texttt{cargo test}, \texttt{out/}, \texttt{quorum.exe}, MSI (\texttt{4,24 MiB}) e NSIS (\texttt{3,16 MiB}) verificados. \\
 \bottomrule\end{xltabular}}
+
 \textbf{Integração e alterações na arquitetura:}\par
-\resposta{Descreva problemas de compatibilidade, mudanças de interface, integração das partes e como foram resolvidos.}{}
+\resposta{Integracao}{A integração entre frontend Next.js e backend Tauri exigiu quatro ajustes concretos: (1) migração dos primitivos \texttt{shadcn@4.24.1} (\texttt{base-nova} usa \texttt{@base-ui/react}, não Radix), exigindo \texttt{render=\{<... />\}}, \texttt{nativeButton=\{false\}} em botões-âncora e rótulos explícitos em \texttt{<SelectValue>}; (2) garantia de paridade entre IndexedDB e SQLite na ordenação acentuada (\texttt{localeCompare("pt-BR")}), unicidade atômica de semestre ativo em \texttt{saveSemester} e transação única em \texttt{export\_all}; (3) adição de CSP local explícita no \texttt{tauri.conf.json} compatível com os hashes SHA-256 gerados pelo Tauri v2 e IPC em \texttt{http://ipc.localhost}; e (4) redirecionamento do diretório de compilação Cargo via \texttt{CARGO\_TARGET\_DIR=D:\textbackslash quorum-cargo-target} devido à restrição de espaço livre na unidade \texttt{C:}.}
 
 \section{Engenharia de Prompt: interações e refinamentos}
-\orientacao{Selecione conversas decisivas, preferencialmente de diferentes etapas como requisitos, arquitetura, implementação ou depuração. Documente prompts REAIS, avaliações e, quando pertinentes, revisões. Não invente respostas, bugs ou iterações.}
 
-% REGISTRO 1: adapte a etapa ao trabalho real. Copie para acrescentar registros.
 \begin{registro}{1}
 \textbf{Etapa, tarefa, ferramenta/modelo e entradas fornecidas:}\par
-\resposta{Ex.: esclarecimento do sistema, requisitos ou arquitetura. Que material a IA recebeu?}{}\par
+\resposta{R1Meta}{Fase 1 --- Especificação de requisitos e modelagem do domínio de faltas e calendário (\texttt{PROJETO.md}). Modelo: Antigravity (\texttt{gemini-4-neon}) em T3 Code com skill \texttt{superpowers:brainstorming}. Entradas fornecidas: \texttt{docs/descrição.pdf}, \texttt{docs/relatorio.tex} e \texttt{assets/icon.svg}.}\par
 \textbf{Estratégia de Engenharia de Prompt e justificativa:}\par
-\resposta{Ex.: entrevista guiada, papel, decomposição, few-shot, grounding ou formato de saída. Explique a escolha.}{}\par
-\textbf{Prompt inicial utilizado:}
+\resposta{R1Estrat}{\textit{Role prompting} combinado com decomposição em fases com portões de aprovação (\textit{human-in-the-loop}) e ancoragem documental (\textit{grounding}) nos arquivos oficiais do trabalho, seguido de refinamento iterativo dirigido pelo domínio real do usuário. A estratégia permitiu validar regras de negócio antes de gerar código.}\par
+\textbf{Prompt inicial utilizado (excerto diretivo da Fase 1):}
 \begin{promptbloco}
-[Substitua por um prompt REAL usado pelo grupo.]
+\$brainstorming Atue como Arquiteto de Software Sênior, Engenheiro Full-Stack (Rust/Tauri + TypeScript/Next.js) e Product Designer. Vamos desenvolver um projeto acadêmico para a disciplina "Aplicações de IA Generativa" seguindo um processo rigoroso, incremental e auditável.\par
+[...]\par
+Comece agora pela Fase 1: localize e leia o descritivo do trabalho e o modelo .tex do relatório no repositório, verifique o setup do Git/.gitignore, valide se precisa esclarecer alguma regra de negócio pontual e proponha a estrutura completa do PROJETO.md para minha revisão.
 \end{promptbloco}
 \textbf{Resposta obtida e avaliação:}\par
-\resposta{O que a IA propôs? Como a equipe verificou precisão, completude, interfaces ou coerência com os requisitos?}{}\par
+\resposta{R1Resp}{A IA leu ambos os arquivos de referência, configurou o \texttt{.gitignore}, verificou o ambiente e redigiu a primeira versão completa do \texttt{PROJETO.md} com \texttt{RF01}--\texttt{RF12}, gramática EBNF do parser, algoritmo do simulador e arquitetura Adapter/Repository. Na revisão humana da seção de frequência, identificou-se que o modelo inicial tratava faltas como um contador genérico sobre um total fixo de aulas, sem refletir encontros inteiros por dia nem o calendário real do semestre.}\par
 \textbf{Problemas identificados, correção ou decisão de aceitação:}\par
-\resposta{Descreva problema concreto ou por que a resposta foi considerada adequada.}{}\par
-\textbf{Prompt revisado, se houve:}
+\resposta{R1Prob}{O modelo inicial subestimava o impacto de faltar um dia inteiro com múltiplos blocos de aula (ex.: 2 aulas de 2h = 4h no dia) e exigia que o aluno calculasse manualmente quantas aulas existem no semestre descontando feriados. A equipe interveio em dois turnos consecutivos de refinamento antes de congelar o contrato do domínio.}\par
+\textbf{Prompts revisados reais (intervenção de domínio em 2 passos):}
 \begin{promptbloco}
-[Substitua por um prompt revisado REAL, ou remova se nao houve revisao.]
+precisamos pontuar uma coisa sobre as faltas, se atentar que uma falta em um dia de uma disciplina de 60h que geralmente são 2 aulas de 2h cada vale por duas faltas, ou seja, em uma disciplina de 60h que eu só poderia ter até 75\% de presença, o máximo de faltas são 4 dias. Geralmente se calcula dessa forma as faltas já que cada aula apesar de valer por hora se falta o dia/aula inteira e não a hora.
+\end{promptbloco}
+\begin{promptbloco}
+o calculo está mais correto mas podemos melhorar:\\
+1. inclua um campo para que possa ser adicionado o dia de inicia e final do calendário do semestre e incluir os dias que se tem aula de certa disciplina e e quantas aulas são em cada dia, para que seja configurado corretamente a semana do aluno e também quantas aulas totais ele terá no semestre. Obs: se atente aos feriados também, caso seja melhor, além de incluir os feriados gerais então customizar feriados no calendário.
 \end{promptbloco}
 \textbf{Novo resultado e evidências:}\par
-\resposta{Compare com a saída anterior. Informe arquivo, decisão, teste ou verificação que sustenta a conclusão. Se não houve revisão, indique não aplicável.}{}
+\resposta{R1Novo}{O \texttt{PROJETO.md} foi atualizado antes da codificação para incluir \texttt{startDate}, \texttt{endDate} e \texttt{holidays} (feriados nacionais BR offline + customizáveis) no \texttt{Semester}, grade semanal (\texttt{schedule}) e \texttt{workloadMode} (\texttt{calendar}/\texttt{manual}) no \texttt{Subject}, além de \texttt{remainingClasses} por aula inteira. Essa especificação guiou diretamente \texttt{src/core/calendar.ts}, \texttt{src/core/attendance.ts} e os testes \texttt{T01}--\texttt{T03}, evitando retrabalho estrutural nas fases seguintes.}
 \end{registro}
 
-\vspace{1cm}
+\begin{registro}{2}
+\textbf{Etapa, tarefa, ferramenta/modelo e entradas fornecidas:}\par
+\resposta{R2Meta}{Marco 3 --- Ideação visual, implementação da UI Web e auditoria completa de interface e código. Modelo: Antigravity (\texttt{gemini-4-neon}) com skills \texttt{ui-ux-pro-max} e \texttt{shadcn}. Entradas: \texttt{PROJETO.md}, \texttt{assets/icon.svg} e build estático \texttt{out/}.}\par
+\textbf{Estratégia de Engenharia de Prompt e justificativa:}\par
+\resposta{R2Estrat}{Exploração divergente controlada (exigência de múltiplas propostas visuais antes do código) combinada com \textit{auditoria empírica orientada a defeitos} após navegação manual do usuário na aplicação real.}\par
+\textbf{Prompt inicial utilizado (escolha visual + solicitação de auditoria após navegação):}
+\begin{promptbloco}
+prefiro a B, inclua o tema escuro como opção
+\end{promptbloco}
+\begin{promptbloco}
+antes disso faça uma auditoria completa em cada canto presente no projeto, e na UI e verifique qualquer erro. Utilize qualquer skill se necessário.\\
+Fiz uma breve navegação e encontrei vários problemas, faça essa auditoria completa e posteriormente alinhamos tudo.
+\end{promptbloco}
+\textbf{Resposta obtida e avaliação:}\par
+\resposta{R2Resp}{A partir da escolha da Opção B (\textit{Bento Moderno --- Campus Modular}) com tema Claro/Escuro, a IA gerou o Design System (\texttt{design-system/quorum/MASTER.md}), instalou \texttt{shadcn/ui} e montou \texttt{/} e \texttt{/app}. Quando o usuário navegou na prévia e solicitou a auditoria completa antes do commit, a inspeção estática e em navegador real diagnosticou \textbf{16 problemas concretos}: 3 \texttt{<Select>} do \texttt{@base-ui/react} exibindo IDs crus (\texttt{demo-sem-2026-2}, \texttt{formula}), overflow dos 3 botões no \texttt{AlertDialog} de demonstração, loop de reset no \texttt{AbsencePanel}, ausência de validação para disciplina em modo \texttt{calendar} 100\% coberta por feriados, ofuscamento no card de destaque no Dark Mode, entre outros.}\par
+\textbf{Problemas identificados, correção ou decisão de aceitação:}\par
+\resposta{R2Prob}{A geração inicial de UI compilava sem erros de TypeScript, mas apresentava defeitos reais de usabilidade, layout e validação de borda que só ficaram evidentes com navegação humana e inspeção no navegador. A equipe determinou a correção integral dos 16 pontos antes do commit do Marco 3.}\par
+\textbf{Prompt revisado real:}
+\begin{promptbloco}
+aplique todas as correções para esses 16 pontos
+\end{promptbloco}
+\textbf{Novo resultado e evidências:}\par
+\resposta{R2Novo}{Todos os 16 pontos foram corrigidos (incluindo novo teste TDD em \texttt{validation.test.ts} para calendário coberto por feriados), revalidados com 60/60 testes Vitest, \texttt{pnpm build} limpo e re-inspeção em navegador real sobre \texttt{out/} com \texttt{0} erros de console, resultando no commit \texttt{2804d77}.}
+\end{registro}
+
+\begin{registro}{3}
+\textbf{Etapa, tarefa, ferramenta/modelo e entradas fornecidas:}\par
+\resposta{R3Meta}{Marco 5 --- Revisão técnica da branch inteira e auditoria do executável Desktop nativo (\texttt{quorum.exe}). Modelo: Antigravity (\texttt{gemini-4-neon}) + subagente revisor somente leitura (\texttt{Whole-Branch Code Reviewer}). Entradas: diff completo \texttt{a611469..17a744d}, \texttt{PROJETO.md} e binário release \texttt{D:\textbackslash quorum-cargo-target\textbackslash release\textbackslash quorum.exe}.}\par
+\textbf{Estratégia de Engenharia de Prompt e justificativa:}\par
+\resposta{R3Estrat}{Verificação pós-build focada no artefato final entregue (executável compilado) em vez de confiar apenas em testes unitários, complementada por revisão independente da branch.}\par
+\textbf{Prompt inicial utilizado:}
+\begin{promptbloco}
+faça os commits e aplique uma auditoria geral no executável em tauri, posteriormente preenchermos o relatório.
+\end{promptbloco}
+\textbf{Resposta obtida e avaliação:}\par
+\resposta{R3Resp}{Os commits \texttt{1d10cc0} (correções dos 2 bugs críticos e 7 importantes encontrados na revisão de branch) e \texttt{8334e6e} (\texttt{README.md}/\texttt{DEVLOG.md}) foram realizados. Em seguida, a auditoria estática PE (\texttt{dumpbin /dependents}) e dinâmica ao vivo sobre \texttt{quorum.exe} (via WebView2 CDP em modo somente leitura) confirmou 0 DLLs externas de SQLite/MSVC, 0 erros de console/CSP/rede, 0 requisições externas, IPC SQLite real, carregamento das 3 fontes locais e download de backup JSON gravando em \texttt{Downloads}. Contudo, apontou 3 oportunidades concretas de polimento Desktop: ausência de \texttt{PRAGMA busy\_timeout}/\texttt{WAL} no SQLite para múltiplas janelas, instaladores Windows em inglês (\texttt{en-US}) e toast genérico de exportação.}\par
+\textbf{Problemas identificados, correção ou decisão de aceitação:}\par
+\resposta{R3Prob}{Mesmo sem bugs bloqueadores no executável, a abertura simultânea de duas instâncias no Windows poderia causar erro imediato \texttt{SQLITE\_BUSY} e os instaladores gerados estavam em inglês enquanto o app é integralmente em português.}\par
+\textbf{Prompt revisado real:}
+\begin{promptbloco}
+pode aplicar esse 3 polimentos.
+\end{promptbloco}
+\textbf{Novo resultado e evidências:}\par
+\resposta{R3Novo}{Adicionados \texttt{PRAGMA busy\_timeout = 5000} e \texttt{PRAGMA journal\_mode = WAL} em \texttt{src-tauri/src/db.rs} (com novo teste \texttt{pragmas\_enable\_foreign\_keys\_and\_busy\_timeout}, elevando \texttt{cargo test} para 6/6), configurados WiX \texttt{pt-BR} e NSIS \texttt{PortugueseBR} em \texttt{tauri.conf.json}, e ajustado o toast Desktop em \texttt{data-actions.tsx}. Novo build release gerou \texttt{Quorum\_0.1.0\_x64\_pt-BR.msi} (\texttt{4,24 MiB}) e \texttt{Quorum\_0.1.0\_x64-setup.exe} (\texttt{3,16 MiB}) sem erros (commit \texttt{088dbf1}).}
+\end{registro}
+
+\vspace{0.5cm}
 \section{Testes, depuração e verificação dos requisitos}
-\orientacao{Registre testes EXECUTADOS, não apenas sugeridos. Mostre estado inicial, ação, resultado esperado, resultado observado e situação. Inclua casos típicos e de fronteira relevantes.}
-{\small\renewcommand{\arraystretch}{1.28}
-\begin{xltabular}{\linewidth}{@{}p{0.09\linewidth}p{0.11\linewidth}Y Y p{0.15\linewidth}@{}}
+Todos os 70 testes automatizados (\textbf{64 Vitest} em 9 arquivos + \textbf{6 Rust} em \texttt{src-tauri/src/db.rs}) e verificações de build/auditoria abaixo foram executados sobre o código final versionado (\texttt{088dbf1}).
+
+{\small\renewcommand{\arraystretch}{1.24}
+\begin{xltabular}{\linewidth}{@{}p{0.07\linewidth}p{0.12\linewidth}Y Y p{0.11\linewidth}@{}}
 \toprule Teste & RF & Estado inicial e ação & Esperado / observado & Resultado\\\midrule
 \endfirsthead\toprule Teste & RF & Estado inicial e ação & Esperado / observado & Resultado\\\midrule\endhead
-T01 & \resposta{RF01}{} & \resposta{Situação típica e ação}{} & \resposta{Esperado: ... Observado: ...}{} & \resposta{Passou / falhou}{} \\\midrule
-T02 & \resposta{RF01}{} & \resposta{Caso de fronteira e ação}{} & \resposta{Esperado: ... Observado: ...}{} & \resposta{Passou / falhou}{} \\\midrule
-T03 & \resposta{RF02}{} & \resposta{Situação e ação}{} & \resposta{Esperado: ... Observado: ...}{} & \resposta{Passou / falhou}{} \\\midrule
-T04 & \resposta{RF03}{} & \resposta{Situação e ação}{} & \resposta{Esperado: ... Observado: ...}{} & \resposta{Passou / falhou}{} \\
+T01 & RF01, RF02 & Semestre com \texttt{endDate < startDate}, feriado duplicado ou disciplina \texttt{calendar} sem grade ou 100\% em feriados $\to$ \texttt{validateSemester} / \texttt{validateSubject}. & Esperado: \texttt{INVALID\_SEMESTER\_DATES}, \texttt{INVALID\_HOLIDAY}, \texttt{EMPTY\_CALENDAR\_WORKLOAD}. Observado: 17/17 passaram em \texttt{validation.test.ts}. & Passou \\\midrule
+T02 & RF01, RF02 & Cálculo offline de Páscoa (2026--2028), feriados BR em \texttt{2026-08-03..2026-12-05}, dia da semana sem drift de fuso e desconto de feriado. & Esperado: 5 feriados nacionais, \texttt{2026-08-03} = segunda (1), bissexto \texttt{2028-02-29} contado, feriado descontado. Observado: 7/7 em \texttt{calendar.test.ts}. & Passou \\\midrule
+T03 & RF03, RF04 & Disciplina \texttt{60h}/\texttt{2h} (75\% $\to$ máx. \texttt{15h}/\texttt{7} aulas) com 0, 6, 7, 8 e 35 aulas perdidas + \texttt{64h}/\texttt{4h} (4 dias exatos). & Esperado: 7 aulas (\texttt{14h}) $\to$ 76,67\%, 0 restantes/\textit{atenção}; 8 $\to$ \textit{reprovado}; 35 $\to$ 0\% com \texttt{exceededTotalHours=true}. Observado: 5/5 em \texttt{attendance.test.ts}. & Passou \\\midrule
+T04 & RF07 & Fórmula \texttt{0.4 * max(P1, SUB) + 0.4 * P2 + 0.2 * avg(L1, L2)} com \texttt{P1=5, SUB=8, P2=7, L1=9, L2=7}. & Esperado: \texttt{7,60} via Recursive Descent (sem \texttt{eval}). Observado: \texttt{7.6} exato em \texttt{formula.test.ts}. & Passou \\\midrule
+T05 & RF07, RNF01 & Casos de fronteira no parser: \texttt{10/0}, \texttt{P1/(P2-P2)}, \texttt{0,4*P1}, \texttt{eval(1)}, \texttt{toString+1}, \texttt{clamp(5,10,0)}, profundidade $>32$ vs 10 níveis e $>500$ chars. & Esperado: erros tipados (\texttt{DIVISION\_BY\_ZERO}, \texttt{SYNTAX\_ERROR}, \texttt{UNKNOWN\_FUNCTION}, \texttt{UNKNOWN\_VARIABLE}, \texttt{EXPRESSION\_TOO\_COMPLEX}); 10 níveis aceito. Observado: 11/11 em \texttt{formula.test.ts}. & Passou \\\midrule
+T06 & RF05, RF06 & Modo Guiado aritmético e ponderado (\texttt{P1=8} peso 4, \texttt{P2=null} peso 6) e soma de pesos 0. & Esperado: garantida \texttt{3,20}, potencial \texttt{9,20}, parcial lançadas \texttt{8,00}; peso 0 $\to$ \texttt{ZERO\_TOTAL\_WEIGHT}. Observado: 5/5 em \texttt{grades.test.ts}. & Passou \\\midrule
+T07 & RF08 & Simulador de Meta com platô plano \texttt{max(P1, SUB)}, saturação \texttt{clamp(..., 0, 5.5)} e variável não cadastrada na fórmula. & Esperado: \texttt{SUB=7,00} (\textit{alcançável}), \textit{já aprovado} quando $f(0)\ge 6$, \textit{impossível} com teto $<6$, variável ausente $\to$ \texttt{UNKNOWN\_VARIABLE}. Observado: 6/6 em \texttt{simulator.test.ts}. & Passou \\\midrule
+T08 & RF09, RF10 & Round-trip JSON do \texttt{createDemoSeed()} e rejeição de JSON malformado, \texttt{schemaVersion: 2}, FKs órfãs, \texttt{holidays: [null]}, \texttt{schedule: [null]}, \texttt{sortOrder: 1.5} e 2 semestres ativos. & Esperado: seed cobre todos os status; payloads inválidos retornam \texttt{INVALID\_BACKUP\_SCHEMA} sem lançar \texttt{TypeError}. Observado: 5/5 em \texttt{backup.test.ts}. & Passou \\\midrule
+T09 & RF01--RF05, RF11 & CRUD completo no \texttt{IndexedDbRepository}, \texttt{saveSemester(..., isActive: true)} e \texttt{setActiveSemester} com ID inexistente. & Esperado: dados preservados e exatamente 1 semestre ativo; ID inexistente não desativa o atual. Observado: passou em \texttt{indexeddb.test.ts}. & Passou \\\midrule
+T10 & RF01, RF02, RF11 & \texttt{deleteSubject} e \texttt{deleteSemester} em cascata no IndexedDB sobre seed + semestre inativo extra. & Esperado: 0 órfãos em \texttt{subjects} / \texttt{absences} / \texttt{gradeVariables} e promoção do semestre restante. Observado: passou em \texttt{indexeddb.test.ts}. & Passou \\\midrule
+T11 & RF09, RF10, RF11 & \texttt{importAll} no IndexedDB com FK órfã sobre base já populada. & Esperado: exceção antes da transação, preservando 100\% dos dados anteriores. Observado: 6/6 passaram em \texttt{indexeddb.test.ts}. & Passou \\\midrule
+T12 & RF11 & \texttt{TauriSqliteRepository} mapeando comandos IPC \texttt{camelCase} e pré-validando backup antes de acionar \texttt{invoke}. & Esperado: chamadas IPC corretas e rejeição local de payload inválido. Observado: 2/2 passaram em \texttt{tauri.test.ts}. & Passou \\\midrule
+T13 & RF01--RF05, RF11 & CRUD em SQLite (\texttt{Database::open\_in\_memory}), \texttt{save\_semester} ativo, \texttt{set\_active\_semester} e verificação de \texttt{PRAGMA foreign\_keys=1} e \texttt{busy\_timeout=5000}. & Esperado: tabelas filhas (\texttt{semester\_holidays}, \texttt{subject\_schedule}) íntegras, 1 ativo e pragmas aplicados. Observado: 3 testes passaram em \texttt{cargo test}. & Passou \\\midrule
+T14 & RF01, RF02, RF11 & Exclusão de semestre ativo no SQLite com \texttt{ON DELETE CASCADE}. & Esperado: 0 órfãos em tabelas filhas e promoção do semestre restante. Observado: \texttt{cascade\_delete\_...} passou em \texttt{cargo test}. & Passou \\\midrule
+T15 & RF09, RF10, RF11 & \texttt{export\_all} (transação única \texttt{Deferred}) / \texttt{clear\_all} / \texttt{import\_all} e tentativa de \texttt{import\_all} com FK órfã no SQLite. & Esperado: round-trip fiel e rollback atômico preservando dados anteriores. Observado: 2 testes passaram em \texttt{cargo test} (total 6/6 em 0,01s). & Passou \\\midrule
+T16 & RF12, RNF04 & Build estático \texttt{pnpm build} e navegação real em navegador sobre \texttt{out/} (\texttt{/} e \texttt{/app}) após auditoria de 16 pontos. & Esperado: \texttt{out/index.html} e \texttt{out/app/index.html} gerados, 0 erros de console, rótulos corretos nos selects e sem overflow/glare. Observado: build em 3,6s, 2/2 rotas exportadas, 0 erros. & Passou \\\midrule
+T17 & RF10--RF12, RNF01, RNF02 & Build release \texttt{pnpm tauri build}, auditoria PE (\texttt{dumpbin}) e inspeção ao vivo de \texttt{quorum.exe} via WebView2 CDP. & Esperado: 0 DLLs externas de SQLite/MSVC, abertura em \texttt{/app/}, CSP ativo, 0 requisições externas, IPC SQLite real, download JSON em \texttt{Downloads} e instaladores PT-BR. Observado: \texttt{quorum.exe} (10,71 MB), MSI \texttt{pt-BR} (4,24 MiB) e NSIS (3,16 MiB) validados com 0 erros. & Passou \\
 \bottomrule\end{xltabular}}
 
-
-\vspace{1cm}
+\vspace{0.5cm}
 \section{Execução, produto final e avaliação}
-\orientacao{Forneça instruções verificáveis para que outra pessoa possa instalar ou acessar a aplicação. Não inclua credenciais reais nem afirme que algo foi executado sem evidência.}
 \textbf{Ambiente e dependências:}\par
-\resposta{SO, versão de runtime, bibliotecas, serviços necessários e restrições conhecidas.}{}\par
-\textbf{Instalação e inicialização:}\par
-\resposta{Apresente comandos reais de instalação, execução e configuração, ou URL e instruções para acesso quando for aplicação hospedada. Inclua dados de exemplo e variáveis de ambiente fictícias, se necessário.}{}\par
-\textbf{Roteiro de demonstração:}\par
-\resposta{Explique uma sequência curta de ações que evidencia as funcionalidades principais e os RF associados.}{}\par
-\textbf{Avaliação do resultado entregue:}\par
-\resposta{Quais requisitos foram atendidos e quais parcialmente atendidos ou não atendidos? Apresente evidências. Não confunda geração de código com funcionamento confirmado.}{}
+\resposta{Ambiente}{Validado em Windows 10/11 x64 com \textbf{Node.js v26.13.1}, \textbf{pnpm 12.29.0}, \textbf{Rust/Cargo 1.100.1} (\texttt{stable-x86\_64-pc-windows-msvc}), \textbf{Visual Studio 2022 C++ Build Tools} e \textbf{Microsoft Edge WebView2 Runtime 159.0.4402.55}. Para o modo Web e testes TypeScript, apenas Node.js ($\ge 20$) e pnpm ($\ge 10$) são necessários.}\par
 
-% Opcional. Substitua pelo caminho de imagem real.
-% \figurarelatorio{imagens/resultado-final.png}{Captura opcional do software em funcionamento.}
+\textbf{Instalação e inicialização:}\par
+\resposta{Instalacao}{Comandos verificados na raiz do repositório clonado (\url{https://github.com/VitorSotto/quorum}):}
+\begin{promptbloco}
+\# 1. Instalar dependências\\
+pnpm install\\[4pt]
+\# 2. Verificar tipos e executar todas as suites de testes (64 Vitest + 6 Rust)\\
+pnpm typecheck\\
+pnpm test\\
+cargo test --manifest-path src-tauri/Cargo.toml\\[4pt]
+\# 3. Executar em desenvolvimento (Web em http://localhost:3000 ou Desktop Tauri)\\
+pnpm dev\\
+pnpm tauri dev\\[4pt]
+\# 4. Gerar build estático Web (out/) e instaladores Desktop Windows (MSI/NSIS PT-BR)\\
+pnpm build\\
+\# (Opcional no Windows caso C: tenha pouco espaço livre:)\\
+\# \$env:CARGO\_TARGET\_DIR = "D:\textbackslash quorum-cargo-target"\\
+pnpm tauri build
+\end{promptbloco}
+Para hospedagem da Demo Web na Vercel (planejada em \url{https://quorum.vitorsotto.com}), basta apontar o repositório para o diretório de saída \texttt{out/} gerado por \texttt{pnpm build} e, opcionalmente, definir \texttt{NEXT\_PUBLIC\_DOWNLOAD\_URL} com a URL do instalador Desktop (ex.: GitHub Releases); quando omitida, a Landing Page exibe fallback informativo para build local.\par
+
+\textbf{Roteiro de demonstração:}\par
+\resposta{Roteiro}{\begin{enumerate}
+  \item \textbf{Landing Page e Parser ao Vivo (RF12, RF07):} abrir \texttt{/}, alterar notas na prévia interativa da fórmula \texttt{0.4 * max(P1, SUB) + 0.4 * P2 + 0.2 * avg(L1, L2)}, testar entradas inválidas (\texttt{0,4 * P1}, \texttt{eval(1)}) e clicar em \textit{Testar versão Web} para acessar \texttt{/app}.
+  \item \textbf{Modo Demonstração, Semestre e Feriados (RF09, RF01):} no estado vazio de \texttt{/app}, acionar \textit{Carregar Modo Demonstração}, inspecionar o semestre \texttt{2026/2} e abrir \textit{Feriados} para visualizar os 5 feriados nacionais offline e adicionar/remover um recesso customizado.
+  \item \textbf{Grade Semanal e Faltas por Aula Inteira (RF02, RF03, RF04):} alternar para \textit{Grade Semanal}; voltar às disciplinas verificando os três status (\textit{Seguro}, \textit{Atenção}, \textit{Reprovado}); abrir uma disciplina na aba \textit{Faltas}, testar seleção de data em feriado (aviso não-bloqueante) e lançar falta observando recálculo imediato.
+  \item \textbf{Fórmula Livre e Simulador de Meta (RF05--RF08):} abrir \textit{Aplicações de IA Generativa} $\to$ aba \textit{Notas}, observar a fórmula ativa e o resultado do \textit{Simulador de Meta} para \texttt{SUB}, e testar \texttt{P1 / 0} no editor para verificar o erro amigável com posição.
+  \item \textbf{Backup JSON e Persistência Local (RF10, RF11):} exportar backup JSON, recarregar o aplicativo (dados preservados via IndexedDB na Web ou SQLite no Desktop) e testar importação com arquivo válido e com JSON corrompido.
+\end{enumerate}}\par
+
+\textbf{Avaliação do resultado entregue:}\par
+\resposta{Avaliacao}{Todos os 12 requisitos funcionais (\texttt{RF01}--\texttt{RF12}) e 6 requisitos não funcionais (\texttt{RNF01}--\texttt{RNF06}) foram implementados e confirmados por execução real (64 testes Vitest, 6 testes Rust, exportação estática \texttt{out/}, navegador real e auditoria ao vivo do binário \texttt{quorum.exe} + instaladores MSI/NSIS PT-BR). Como ressalva transparente quanto à publicação externa: o artefato estático pronto para Vercel (\texttt{out/}) foi validado localmente, mas o projeto na Vercel sob o domínio \url{https://quorum.vitorsotto.com} ainda será criado e conectado ao repositório pela equipe.}
 
 \section{Dificuldades, decisões, refinamentos e limitações}
 \textbf{Principais dificuldades e decisões:}\par
-\resposta{Que problemas surgiram, como foram diagnosticados e por que certas soluções foram escolhidas?}{}\par
+\resposta{Dificuldades}{\begin{itemize}
+  \item \textbf{Ambiente Windows/MSVC e espaço em disco:} a instalação do Visual Studio C++ Build Tools exigido pela linkagem Rust/Tauri falhou com códigos \texttt{1602} (UAC sem elevação), \texttt{2147942512} (\texttt{ERROR\_DISK\_FULL} com apenas 6,15 GB livres em \texttt{C:}) e \texttt{1} (sobreposição entre diretório raiz e cache). Diagnosticado via documentação oficial e resolvido instalando em 3 pastas irmãs (\texttt{D:\textbackslash VS\textbackslash\{BuildTools,Cache,Shared\}}) e usando \texttt{CARGO\_TARGET\_DIR=D:\textbackslash quorum-cargo-target} para builds release.
+  \item \textbf{Compatibilidade de CLI (\texttt{pnpm v12} e \texttt{shadcn@4.24.1}):} \texttt{pnpm 12.29} ignorou o campo \texttt{pnpm} no \texttt{package.json}, exigindo \texttt{pnpm-workspace.yaml} com \texttt{allowBuilds}; os componentes gerados pelo \texttt{shadcn} vieram com \texttt{import \{ cn \} from "cn"}, referência indevida a \texttt{next-themes} e \texttt{SelectValue} exibindo IDs internos do \texttt{@base-ui/react}. Todos foram corrigidos manualmente após inspeção.
+  \item \textbf{Concorrência e localização no Desktop:} a auditoria do executável \texttt{quorum.exe} evidenciou necessidade de \texttt{PRAGMA busy\_timeout}/\texttt{WAL} no SQLite para múltiplas instâncias e localização \texttt{pt-BR} dos instaladores MSI/NSIS.
+\end{itemize}}\par
+
 \textbf{Refinamentos efetivamente realizados:}\par
-\resposta{Quais alterações foram feitas no escopo, nos requisitos, nos prompts, na arquitetura ou no código? Qual efeito observado?}{}\par
+\resposta{Refinamentos}{\begin{enumerate}
+  \item \textbf{Domínio de frequência (Fase 1):} substituição do contador simples por calendário letivo, feriados nacionais offline + customizáveis, grade semanal e margem em aulas inteiras (\texttt{remainingClasses}).
+  \item \textbf{Auditoria de UI em 16 pontos (Marco 3):} correção de rótulos nos selects, overflow do diálogo de demonstração, reset indevido no formulário de faltas, validação de calendário 100\% em feriados, contraste no modo escuro, edição rápida inline de notas e inserção na posição do cursor no editor de fórmulas.
+  \item \textbf{Endurecimento pós-revisão de branch (Marco 5):} correção de 2 bugs críticos (\texttt{TypeError} em arrays malformados de backup e coerção silenciosa de \texttt{totalHours = 0} para \texttt{60}) e 7 importantes (profundidade real 32 no parser, \texttt{UNKNOWN\_VARIABLE} no simulador, proteção \texttt{\_\_proto\_\_}, transação única em \texttt{export\_all} e \texttt{saveSemester}, guarda \texttt{refreshSeqRef}, \texttt{revokeObjectURL} adiado e CSP local no Tauri).
+\end{enumerate}}\par
+
 \textbf{Limitações da versão final:}\par
-\resposta{Quais comportamentos não foram implementados ou não foram suficientemente testados? Quais condições restringem o funcionamento?}{}
+\resposta{Limitacoes}{\begin{itemize}
+  \item \textbf{Sem sincronização automática multi-dispositivo:} por decisão de escopo (zero backend em nuvem), a transferência entre dispositivos ocorre manualmente via backup JSON (\texttt{RF10}).
+  \item \textbf{Build Desktop compilado apenas para Windows x64:} pacotes macOS (\texttt{.dmg}) e Linux (\texttt{.AppImage}/\texttt{.deb}) exigem execução de \texttt{pnpm tauri build} nos respectivos sistemas operacionais.
+  \item \textbf{Simulador de Meta restrito a 1 variável pendente:} com 2 ou mais avaliações pendentes, o sistema exibe apenas nota garantida e potencial máximo.
+  \item \textbf{Feriados locais/acadêmicos:} feriados nacionais são calculados automaticamente offline, mas recessos específicos de cada universidade exigem cadastro manual na tela de Feriados.
+  \item \textbf{Publicação Web pendente de criação na Vercel:} o build estático \texttt{out/} está pronto e validado localmente, aguardando vinculação do repositório ao domínio \url{https://quorum.vitorsotto.com}.
+\end{itemize}}
 
 \section{Discussão ética e responsabilidade técnica}
-\orientacao{Produza uma análise específica ao software desenvolvido. Cite situações observadas, riscos pertinentes e ações de mitigação. Não se limite a um texto genérico sobre IA.}
-\textbf{Questões orientadoras:} Como a equipe verificou o código produzido com IA e assumiu responsabilidade por sua qualidade? Houve riscos de segurança ou privacidade? Foram usados trechos de terceiros, modelos, bibliotecas ou recursos com licenças específicas? Como foram tratados vieses, limitações e transparência sobre a participação da IA?\par
-\resposta{Discuta riscos concretos, decisões humanas, medidas adotadas e eventuais questões ainda pendentes.}{}
+\resposta{Etica}{\textbf{Privacidade por padrão (\textit{local-first}):} dados acadêmicos --- incluindo notas, faltas e eventuais observações pessoais ou médicas em justificativas --- permanecem exclusivamente no dispositivo do estudante (IndexedDB no navegador ou SQLite local no Desktop). A auditoria ao vivo de \texttt{quorum.exe} confirmou zero requisições de rede externas, eliminando riscos de vazamento em nuvem, rastreamento ou monetização de dados estudantis.\par
+\textbf{Segurança contra execução arbitrária de código (\texttt{RNF01}):} fórmulas digitadas por usuários constituem superfície clássica de injeção quando avaliadas com \texttt{eval()} ou \texttt{new Function()}. O Quorum mitiga esse risco com um parser Recursive Descent próprio sobre gramática estrita, limites anti-DoS (500 caracteres, profundidade 32, 32 argumentos), proteção contra chaves de protótipo (\texttt{\_\_proto\_\_}, \texttt{constructor}, \texttt{toString}) via mapas \texttt{Object.create(null)}, além de Content Security Policy local restritiva e permissão mínima (\texttt{core:default}) no Tauri v2.\par
+\textbf{Respeito a termos institucionais:} descartou-se deliberadamente qualquer scraping ou automação de login sobre portais universitários (como SIGAA), evitando violação de termos de uso, manuseio de credenciais institucionais e dependência frágil de interfaces de terceiros.\par
+\textbf{Licenças e uso de terceiros:} todas as bibliotecas adotadas (\texttt{Next.js}, \texttt{React}, \texttt{Tailwind CSS}, \texttt{shadcn/ui}, \texttt{@base-ui/react}, \texttt{idb}, \texttt{Tauri}, \texttt{rusqlite}, \texttt{Vitest}) possuem licenças open-source permissivas (MIT/Apache-2.0); nenhuma credencial ou dado sensível foi exposto no código ou histórico Git.\par
+\textbf{Responsabilidade técnica e supervisão humana sobre IA:} a equipe assumiu responsabilidade integral pelo código produzido, validando-o por meio de revisão arquitetural, 70 testes automatizados (64 Vitest + 6 Rust), navegação manual em navegador e auditoria do binário compilado. As falhas concretas encontradas durante o processo (modelo simplificado inicial de faltas, 16 defeitos de UI gerados após scaffolding e 2 bugs críticos na revisão de branch) demonstram que a geração assistida por IA exige verificação empírica rigorosa e nunca substitui o julgamento técnico humano. Toda a participação da IA está registrada de forma transparente em \texttt{DEVLOG.md} e neste relatório, sem fabricação de prompts ou resultados.}
 
-\vspace{1cm}
+\vspace{0.5cm}
 \section{Conclusões e aprendizados}
-\orientacao{Sintetize o produto obtido e o aprendizado sobre Engenharia de Prompt para desenvolvimento de software.}
-\resposta{Indique os principais resultados, o que funcionou ou não no uso de IA, quais etapas exigiram maior intervenção humana e o que seria melhorado em uma continuação.}{}
+\resposta{Conclusoes}{O desenvolvimento do Quorum resultou em uma aplicação completa, segura e funcional em dois runtimes (Desktop nativo Windows com instaladores MSI/NSIS em português e Demo Web estática) compartilhando 100\% das regras de negócio e interface. Do ponto de vista de Engenharia de Prompt, o principal aprendizado foi que a qualidade do código gerado por IA depende diretamente da clareza dos contratos prévios (\texttt{PROJETO.md}, gramática EBNF, matriz de erros e plano incremental) e da disciplina de verificação empírica. A IA acelerou significativamente a escrita do parser, das suites de testes e da integração Rust/Tauri, mas as decisões de maior valor --- a modelagem realista de faltas por dia/feriados, a escolha visual entre alternativas, a detecção de defeitos sutis de UI/validação e a auditoria do executável real --- dependeram diretamente da intervenção crítica humana. Em uma continuação do projeto, os próximos passos naturais seriam publicar o pipeline CI multi-SO (Linux/macOS/Windows) com publicação automática em GitHub Releases, concluir o deploy contínuo em \url{https://quorum.vitorsotto.com} e estender o Simulador de Meta para cenários com múltiplas variáveis pendentes.}
 
 \section{Checklist de entrega}
-\begin{itemize}[label=$\square$]
-    \item Produto funcional, com código-fonte completo e link ou arquivo acessível.
-    \item Instruções de instalação, execução e demonstração verificadas.
-    \item Equipe e contribuições identificadas.
-    \item Problema, escopo, requisitos e critérios de aceitação documentados.
-    \item Planejamento, arquitetura, implementação e integração descritos.
-    \item Ferramentas, modelos, estratégias e prompts relevantes registrados.
-    \item Testes executados, resultados observados, depuração e reexecuções relatados quando aplicáveis.
-    \item Avaliação crítica, limitações, discussão ética e conclusões preenchidas.
-    \item Figuras, registros complementares e links finais conferidos.
+\begin{itemize}[label=$\boxtimes$]
+    \item Produto funcional, com código-fonte completo e link acessível (\url{https://github.com/VitorSotto/quorum}).
+    \item Instruções de instalação, execução e demonstração verificadas (\texttt{README.md} e Seção 10).
+    \item Equipe e contribuições identificadas (Seção 1).
+    \item Problema, escopo, requisitos e critérios de aceitação documentados (Seções 2 e 4, \texttt{PROJETO.md}).
+    \item Planejamento, arquitetura, implementação e integração descritos (Seções 3, 5 e 7).
+    \item Ferramentas, modelos, estratégias e prompts relevantes registrados (Seções 6 e 8).
+    \item Testes executados, resultados observados, depuração e reexecuções relatados (Seção 9 e \texttt{DEVLOG.md}).
+    \item Avaliação crítica, limitações, discussão ética e conclusões preenchidas (Seções 10--13).
+    \item Registros complementares e links finais conferidos.
 \end{itemize}
 \end{document}
