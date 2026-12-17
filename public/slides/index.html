@@ -424,6 +424,42 @@
             border-color: var(--ink-on-orange-faint);
         }
 
+        .slide-link {
+            color: inherit;
+            text-decoration: underline;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 4px;
+            text-decoration-color: currentColor;
+            transition: opacity 0.2s ease, color 0.2s ease;
+            cursor: pointer;
+        }
+
+        .slide-link:hover,
+        .slide-link:focus-visible {
+            opacity: 0.78;
+            outline: none;
+        }
+
+        .slide--dark .slide-link:hover,
+        .slide--dark .slide-link:focus-visible {
+            color: var(--fire-orange);
+            opacity: 1;
+        }
+
+        .tag-link {
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .slide--orange .tag-link:hover,
+        .slide--orange .tag-link:focus-visible {
+            background: var(--ink-on-accent);
+            color: var(--fire-orange);
+            border-color: var(--ink-on-accent);
+            outline: none;
+        }
+
         .mono-inline {
             font-family: var(--font-mono);
             font-size: 0.88em;
@@ -1150,9 +1186,9 @@
                                 <span class="team-ra">RA 858180</span>
                             </div>
                         </div>
-                        <div style="text-align:right;">
-                            <div class="broadside-num" style="color:var(--ink-on-accent);">QUORUM.VITORSOTTO.COM</div>
-                            <div class="team-ra" style="margin-top:4px;">GITHUB.COM/VITORSOTTO/QUORUM</div>
+                        <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end;">
+                            <a class="broadside-num slide-link" href="https://quorum.vitorsotto.com" target="_blank" rel="noopener noreferrer" style="color:var(--ink-on-accent);">QUORUM.VITORSOTTO.COM ↗</a>
+                            <a class="team-ra slide-link" href="https://github.com/VitorSotto/quorum" target="_blank" rel="noopener noreferrer" style="margin-top:4px;">GITHUB.COM/VITORSOTTO/QUORUM ↗</a>
                         </div>
                     </div>
                 </div>
@@ -1360,7 +1396,7 @@
                                     <div class="arch-title">IndexedDbRepository</div>
                                     <div class="arch-desc">idb · 4 object stores · transações readwrite · cascade</div>
                                 </div>
-                                <div class="arch-meta">QUORUM.VITORSOTTO.COM</div>
+                                <a class="arch-meta slide-link" href="https://quorum.vitorsotto.com" target="_blank" rel="noopener noreferrer">QUORUM.VITORSOTTO.COM ↗</a>
                             </div>
 
                             <div class="arch-band">
@@ -1665,7 +1701,7 @@
                                         <strong>0 ERROS · 0 DLLS EXTERNAS</strong>
                                     </div>
                                     <div class="spec-row">
-                                        <span>VERCEL PRODUÇÃO (QUORUM.VITORSOTTO.COM)</span>
+                                        <span>VERCEL PRODUÇÃO (<a class="slide-link" href="https://quorum.vitorsotto.com" target="_blank" rel="noopener noreferrer">QUORUM.VITORSOTTO.COM ↗</a>)</span>
                                         <strong>HTTP 200 OK (/ E /APP/)</strong>
                                     </div>
                                 </div>
@@ -1717,7 +1753,7 @@
                     </div>
 
                     <footer class="slide-foot">
-                        <span class="chrome-label chrome-label--hint">RELEASE MULTI-SO: GITHUB.COM/VITORSOTTO/QUORUM/RELEASES/TAG/V0.1.0</span>
+                        <span class="chrome-label chrome-label--hint">RELEASE MULTI-SO: <a class="slide-link" href="https://github.com/VitorSotto/quorum/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">GITHUB.COM/VITORSOTTO/QUORUM/RELEASES/TAG/V0.1.0 ↗</a></span>
                         <span class="chrome-label chrome-label--hint">0 WARNINGS · 0 REQUISIÇÕES EXTERNAS</span>
                     </footer>
                 </div>
@@ -1742,7 +1778,7 @@
                             <div class="demo-step">
                                 <span class="demo-step-num">PASSO 01 · RF12 / RF07 / RF09</span>
                                 <div class="demo-step-title" data-editable>landing + modo demo</div>
-                                <div class="demo-step-desc">Abrir <span class="mono-inline">quorum.vitorsotto.com</span>, testar erros no parser ao vivo (<span class="mono-inline">0,4*P1</span>, <span class="mono-inline">eval(1)</span>) e carregar o semestre 2026/2 em <span class="mono-inline">/app</span>.</div>
+                                <div class="demo-step-desc">Abrir <a class="mono-inline slide-link" href="https://quorum.vitorsotto.com" target="_blank" rel="noopener noreferrer">quorum.vitorsotto.com ↗</a>, testar erros no parser ao vivo (<span class="mono-inline">0,4*P1</span>, <span class="mono-inline">eval(1)</span>) e carregar o semestre 2026/2 em <span class="mono-inline">/app</span>.</div>
                             </div>
 
                             <div class="demo-step">
@@ -1760,7 +1796,7 @@
                     </div>
 
                     <div class="decl-foot reveal delay-4">
-                        <span class="broadside-num">HTTPS://QUORUM.VITORSOTTO.COM  ·  QUORUM.EXE (SQLITE LOCAL)</span>
+                        <span class="broadside-num"><a class="slide-link" href="https://quorum.vitorsotto.com" target="_blank" rel="noopener noreferrer" style="color:var(--ink-on-accent);">HTTPS://QUORUM.VITORSOTTO.COM ↗</a>  ·  QUORUM.EXE (SQLITE LOCAL)</span>
                         <span class="broadside-num">12 / 14</span>
                     </div>
                 </div>
@@ -1824,9 +1860,9 @@
                         <div class="rule reveal delay-1"></div>
                         <h1 class="display reveal delay-2" data-editable>obrigado.</h1>
                         <div class="reveal delay-3" style="display:flex; flex-wrap:wrap; gap:18px; margin-top:28px;">
-                            <span class="tag" style="font-size:16px; padding:10px 18px;">WEB: QUORUM.VITORSOTTO.COM</span>
-                            <span class="tag" style="font-size:16px; padding:10px 18px;">CÓDIGO: GITHUB.COM/VITORSOTTO/QUORUM</span>
-                            <span class="tag" style="font-size:16px; padding:10px 18px;">DESKTOP: RELEASES/TAG/V0.1.0</span>
+                            <a class="tag tag-link" href="https://quorum.vitorsotto.com" target="_blank" rel="noopener noreferrer" style="font-size:16px; padding:10px 18px;">WEB: QUORUM.VITORSOTTO.COM ↗</a>
+                            <a class="tag tag-link" href="https://github.com/VitorSotto/quorum" target="_blank" rel="noopener noreferrer" style="font-size:16px; padding:10px 18px;">CÓDIGO: GITHUB.COM/VITORSOTTO/QUORUM ↗</a>
+                            <a class="tag tag-link" href="https://github.com/VitorSotto/quorum/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer" style="font-size:16px; padding:10px 18px;">DESKTOP: RELEASES/TAG/V0.1.0 ↗</a>
                         </div>
                     </div>
 
