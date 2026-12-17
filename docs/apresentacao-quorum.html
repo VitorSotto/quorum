@@ -940,45 +940,6 @@
             color: var(--ink-on-orange-hint);
         }
 
-        /* Demo steps on Slide 12 (Orange) */
-        .demo-steps {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 36px;
-            margin-top: 24px;
-        }
-
-        .demo-step {
-            border-top: 2px solid var(--ink-on-accent);
-            padding-top: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .demo-step-num {
-            font-family: var(--font-mono);
-            font-size: 15px;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--ink-on-orange-hint);
-        }
-
-        .demo-step-title {
-            font-size: 30px;
-            font-weight: 800;
-            line-height: 1.15;
-            letter-spacing: -0.02em;
-            color: var(--ink-on-accent);
-        }
-
-        .demo-step-desc {
-            font-size: 21px;
-            line-height: 1.45;
-            color: var(--ink-on-orange-body);
-        }
-
         /* ===========================================
            ENTRANCE ANIMATIONS (STAGGERED REVEAL)
            =========================================== */
@@ -1760,39 +1721,22 @@
             </section>
 
             <!-- ===================================================
-                 SLIDE 12: LIVE DEMO BLUEPRINT (ORANGE, NO CHROME)
+                 SLIDE 12: LIVE DEMO (ORANGE, CLEAN DECLARATIVE SLIDE)
                  Tempo sugerido: 3:00 (demo ao vivo!)
                  =================================================== -->
             <section class="slide slide--orange" data-slide="12">
                 <div class="slide-inner">
                     <div class="decl-top reveal delay-1">
-                        <span class="broadside-num">12 / ROTEIRO DE DEMONSTRAÇÃO</span>
-                        <span class="tag">~3 MINUTOS · WEB + DESKTOP AO VIVO</span>
+                        <span class="broadside-num">12 / DEMONSTRAÇÃO</span>
+                        <span class="tag">WEB + DESKTOP AO VIVO</span>
                     </div>
 
                     <div class="decl-center">
                         <div class="rule reveal delay-1"></div>
-                        <h1 class="h1 reveal delay-2" data-editable>demonstração ao vivo.</h1>
-
-                        <div class="demo-steps reveal delay-3">
-                            <div class="demo-step">
-                                <span class="demo-step-num">PASSO 01 · RF12 / RF07 / RF09</span>
-                                <div class="demo-step-title" data-editable>landing + modo demo</div>
-                                <div class="demo-step-desc">Abrir <a class="mono-inline slide-link" href="https://quorum.vitorsotto.com" target="_blank" rel="noopener noreferrer">quorum.vitorsotto.com ↗</a>, testar erros no parser ao vivo (<span class="mono-inline">0,4*P1</span>, <span class="mono-inline">eval(1)</span>) e carregar o semestre 2026/2 em <span class="mono-inline">/app</span>.</div>
-                            </div>
-
-                            <div class="demo-step">
-                                <span class="demo-step-num">PASSO 02 · RF01–RF04</span>
-                                <div class="demo-step-title" data-editable>feriados, grade e faltas</div>
-                                <div class="demo-step-desc">Inspecionar os 5 feriados BR offline, alternar para Grade Semanal e lançar uma falta em data de feriado vendo o recálculo de aulas restantes.</div>
-                            </div>
-
-                            <div class="demo-step">
-                                <span class="demo-step-num">PASSO 03 · RF05–RF11</span>
-                                <div class="demo-step-title" data-editable>simulador + json + desktop</div>
-                                <div class="demo-step-desc">Simular meta com 1 e 2+ pendentes, exportar backup JSON e abrir o mesmo fluxo no app nativo <span class="mono-inline">quorum.exe</span> (Desktop · SQLite).</div>
-                            </div>
-                        </div>
+                        <h1 class="display reveal delay-2" style="font-size: 176px;" data-editable>demonstração<br>ao vivo.</h1>
+                        <p class="lead reveal delay-3" style="max-width: 980px;" data-editable>
+                            execução prática do quorum no navegador e no aplicativo desktop nativo.
+                        </p>
                     </div>
 
                     <div class="decl-foot reveal delay-4">
