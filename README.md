@@ -32,7 +32,7 @@ O contrato único [QuorumRepository](src/repositories/types.ts) seleciona automa
   - Variáveis customizáveis por disciplina (`P1`, `P2`, `T1`, `L1`, `SUB`, `BONUS`, etc.) com nota máxima, peso e status lançada/pendente.
   - **Modo Guiado:** média aritmética ou ponderada.
   - **Modo Fórmula Livre:** parser próprio **Recursive Descent** ([src/core/formula/](src/core/formula/)) suportando `+`, `-`, `*`, `/`, unários, parênteses e funções `avg`, `min`, `max`, `clamp` — ex.: `0.4 * max(P1, SUB) + 0.4 * P2 + 0.2 * avg(L1, L2)`. Limites anti-DoS de comprimento (`500` chars), profundidade (`32`) e argumentos (`32`).
-- **Simulador de Meta (`RF08`):** com 1 variável pendente referenciada, calcula a nota mínima necessária (arredondada conservadoramente para cima em `0,01`), ou indica **Já aprovado** / **Matematicamente impossível**, lidando inclusive com platôs planos (`max`, `clamp`).
+- **Simulador de Meta (`RF08`):** com 1 variável pendente referenciada, calcula a nota mínima necessária (arredondada conservadoramente para cima em `0,01`), ou indica **Já aprovado** / **Matematicamente impossível**, lidando inclusive com platôs planos (`max`, `clamp`). Com **2 ou mais avaliações pendentes**, calcula a **meta uniforme** (nota mínima igual em todas as pendentes) e oferece **simulação hipotética interativa** (o estudante escolhe a variável alvo e testa notas hipotéticas nas demais).
 - **Modo Demonstração e Backup JSON (`RF09`, `RF10`):** população atômica de um semestre completo de exemplo (`2026/2`) com confirmação quando há dados salvos, e exportação/importação de backup versionado (`schemaVersion: 1`) com validação estrita de schema e integridade referencial antes de alterar o banco local.
 - **Interface Bento Moderno + Tema Claro/Escuro (`RNF04`, `RF12`):** construído com `shadcn/ui` (`@base-ui/react`) + Tailwind CSS v4, Landing Page (`/`) com demonstração interativa real do parser seguro e download configurável via `NEXT_PUBLIC_DOWNLOAD_URL`.
 
@@ -94,7 +94,10 @@ pnpm tauri build
 > pnpm tauri build
 > ```
 
-> **Link de Download na Landing Page (opcional):** defina `NEXT_PUBLIC_DOWNLOAD_URL` no ambiente de build (ex.: Vercel) apontando para o instalador publicado; quando omitida, a seção de download orienta o build local via `pnpm tauri build`.
+> **Demo Web em produção (Vercel):** [https://quorum-green-zeta.vercel.app](https://quorum-green-zeta.vercel.app) (domínio customizado vinculado: `https://quorum.vitorsotto.com`)  
+> **Instaladores Desktop Multi-SO (GitHub Releases):** [https://github.com/VitorSotto/quorum/releases/latest](https://github.com/VitorSotto/quorum/releases/latest) (Windows `.msi`/`.exe` PT-BR, macOS Apple Silicon `.dmg`, Linux `.deb`/`.rpm`/`.AppImage`)
+
+> **Link de Download na Landing Page (opcional):** defina `NEXT_PUBLIC_DOWNLOAD_URL` no ambiente de build (configurado na Vercel para `https://github.com/VitorSotto/quorum/releases/latest`); quando omitida, a seção de download orienta o build local via `pnpm tauri build`.
 
 ---
 
