@@ -47,11 +47,39 @@
 
 - Plano completo estruturado em [docs/superpowers/plans/2026-12-17-quorum-implementation.md](docs/superpowers/plans/2026-12-17-quorum-implementation.md) com 5 marcos e 13 tarefas em TDD, incluindo 5 casos de fronteira em *Review Focus* (fuso horário em datas `YYYY-MM-DD`, vírgula decimal brasileira em fórmulas, platôs planos em `max`/`clamp` no simulador, exclusão em cascata entre IndexedDB e SQLite, e atomicidade/validação na importação JSON).
 - Estratégia de execução aprovada pelo usuário: **Native** (execução incremental marco a marco com TDD, validação real e revisão ao final).
+- Commit do plano: `a611469` (`docs: add incremental implementation plan`).
+
+---
+
+## Fase 3 — Execução Incremental (TDD)
+
+### Marco 1 — Core/Domínio, Calendário/Feriados, Parser Seguro, Simulador e Backup
+
+#### Arquivos Produzidos
+- Configuração do workspace: `package.json`, `pnpm-workspace.yaml`, `tsconfig.json`, `vitest.config.ts`, `next.config.ts` (`output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`), `postcss.config.mjs`.
+- Domínio puro (`src/core/`): `types.ts`, `validation.ts`, `calendar.ts`, `attendance.ts`, `formula/{lexer,parser,evaluator,index}.ts`, `grades.ts`, `simulator.ts`, `backup.ts`, `seed.ts`.
+- Suites Vitest (`src/core/__tests__/`): `validation.test.ts` (17), `calendar.test.ts` (7), `attendance.test.ts` (5), `formula.test.ts` (11), `grades.test.ts` (5), `simulator.test.ts` (5), `backup.test.ts` (4).
+
+#### Ocorrências Reais e Ajustes Técnicos
+1. **`pnpm v12` `ERR_PNPM_IGNORED_BUILDS`:** ao rodar `pnpm install`, o `pnpm 12.29.0` bloqueou o script de build do `esbuild@0.28.2` e informou que o campo `pnpm` em `package.json` não é mais lido nessa versão. *Correção:* criado `pnpm-workspace.yaml` com `allowBuilds` (`esbuild`, `sharp`, `@tailwindcss/oxide`); lockfile verificado limpo.
+2. **Type-checking (`tsc --noEmit`) em `src/core/seed.ts`:** o compilador acusou `TS2322` porque `[...holidays, { ..., source: "custom" }].sort(...)` ampliou o literal `"custom"` para `string`. *Correção:* anotado `source: "custom" as const`; reexecutados `pnpm test` e `pnpm typecheck` com zero erros.
+3. **Verificação de segurança (`RNF01`):** `Select-String` sobre `src/core/*.ts` e `src/core/formula/*.ts` confirmou **0 ocorrências** de `eval(` ou `new Function`.
+
+#### Resultado Real da Validação (Marco 1)
+- `pnpm test` (`vitest run`): **7 arquivos passaram, 54/54 testes passaram** (`1.24s`).
+- `pnpm typecheck` (`tsc --noEmit`): **0 erros**.
 
 ---
 
 ## Evidências de Testes Executados (Rastreabilidade para Seção 9 de `relatorio.tex`)
 
-| ID | RF | Descrição | Esperado / Observado | Resultado |
+| ID | RF | Estado inicial e ação | Esperado / Observado | Resultado |
 |---|---|---|---|---|
-| *(a preencher a partir do Marco 1)* | — | — | — | — |
+| T01 | RF01/RF02 | Semestre com `endDate < startDate`, feriado duplicado ou disciplina `calendar` sem grade → `validateSemester` / `validateSubject` | Esperado: erros `INVALID_SEMESTER_DATES`, `INVALID_HOLIDAY`, `EMPTY_CALENDAR_WORKLOAD`. Observado: 17/17 casos passaram em `validation.test.ts`. | Passou |
+| T02 | RF01/RF02 | Cálculo offline de Páscoa (`2026`–`2028`), feriados nacionais BR em `2026-08-03..2026-12-05`, dia da semana sem drift de fuso e desconto de feriado na carga | Esperado: 5 feriados nacionais no período, `2026-08-03` = segunda (`1`), dia bissexto `2028-02-29` contado, feriado subtraído. Observado: 7/7 casos passaram em `calendar.test.ts`. | Passou |
+| T03 | RF03/RF04 | Disciplina `60h`/`2h` (`75%` → máx `15h`/`7` aulas) com `0`, `6`, `7`, `8` e `35` aulas perdidas + `64h`/`4h` (4 dias exatos) | Esperado: `7` aulas (`14h`) → `76.67%`, `remainingClasses=0`, `atencao`; `8` aulas (`16h`) → `reprovado`; `35` aulas → `0%` com `exceededTotalHours=true`. Observado: 5/5 casos passaram em `attendance.test.ts`. | Passou |
+| T04 | RF07 | Fórmula `0.4 * max(P1, SUB) + 0.4 * P2 + 0.2 * avg(L1, L2)` com `P1=5, SUB=8, P2=7, L1=9, L2=7` | Esperado: `7.60` via Recursive Descent (sem `eval`/`new Function`). Observado: `7.6` exato em `formula.test.ts`. | Passou |
+| T05 | RF07 | Casos de fronteira no parser: `10 / 0`, `P1 / (P2 - P2)`, `0,4 * P1`, `eval(1)`, `toString + 1`, `clamp(5, 10, 0)`, profundidade `> 32`, comprimento `> 500` | Esperado: erros tipados (`DIVISION_BY_ZERO`, `SYNTAX_ERROR`, `UNKNOWN_FUNCTION`, `UNKNOWN_VARIABLE`, `INVALID_CLAMP_BOUNDS`, `EXPRESSION_TOO_COMPLEX`). Observado: 11/11 casos passaram em `formula.test.ts`. | Passou |
+| T06 | RF05/RF06 | Modo Guiado aritmético e ponderado com pendente (`P1=8` peso 4, `P2=null` peso 6) e soma de pesos `0` | Esperado: garantida `3.20`, potencial `9.20`, parcial lançadas `8.00`; peso total 0 → `ZERO_TOTAL_WEIGHT`. Observado: 5/5 casos passaram em `grades.test.ts`. | Passou |
+| T07 | RF08 | Simulador de Meta com platô plano `0.4 * max(P1, SUB) + 0.4 * P2 + 0.2 * avg(L1, L2)` e saturação `clamp(..., 0, 5.5)` | Esperado: `SUB=7.00` (`alcancavel`), `ja_aprovado` quando `f(0) >= 6`, `impossivel` quando teto `< 6`. Observado: 5/5 casos passaram em `simulator.test.ts`. | Passou |
+| T08 | RF09/RF10 | Round-trip JSON do `createDemoSeed()` e rejeição de JSON malformado, `schemaVersion: 2`, FKs órfãs e entidades inválidas | Esperado: seed cobre `seguro`/`atencao`/`reprovado` + fórmula simulável; inválidos retornam `INVALID_BACKUP_SCHEMA`. Observado: 4/4 casos passaram em `backup.test.ts`. | Passou |
