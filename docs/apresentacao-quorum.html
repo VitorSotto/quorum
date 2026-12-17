@@ -1178,8 +1178,8 @@
                                     <span class="sub">substitutivas, médias internas de listas e bônus com teto quebram planilhas improvisadas.</span>
                                 </li>
                                 <li data-editable>
-                                    <strong>faltas dependem do calendário real</strong>
-                                    <span class="sub">estudantes faltam encontros inteiros (2h ou 4h/dia), descontando feriados do semestre.</span>
+                                    <strong>faltas dependem do calendário e do professor</strong>
+                                    <span class="sub">por padrão 1 aula/semana (4h em 60h ou 2h em 30h), descontando feriados e customizável por disciplina.</span>
                                 </li>
                                 <li data-editable>
                                     <strong>dependência de nuvem e login</strong>
@@ -1195,12 +1195,12 @@
                                     + <span class="hl">0.2</span> * avg(L1, L2)
                                 </div>
                                 <div class="spec-row">
-                                    <span>FREQUÊNCIA 60H · 2H/AULA · 75%</span>
-                                    <strong>MÁX. 7 AULAS (14H)</strong>
+                                    <span>60H · 1 AULA/SEM (4H) · 16 SEM · 75%</span>
+                                    <strong>MÁX. 4 FALTAS (16H)</strong>
                                 </div>
                                 <div class="spec-row">
-                                    <span>8 AULAS PERDIDAS (16H)</span>
-                                    <strong style="color:var(--fire-orange);">REPROVADO POR FALTA</strong>
+                                    <span>30H · 1 AULA/SEM (2H) · 16 SEM · 75%</span>
+                                    <strong style="color:var(--fire-orange);">MÁX. 4 FALTAS (8H) · CUSTOMIZÁVEL</strong>
                                 </div>
                                 <div class="spec-row">
                                     <span>1 OU 2+ AVALIAÇÕES PENDENTES</span>
@@ -1261,8 +1261,8 @@
                                 </div>
                                 <ul class="slash-list">
                                     <li data-editable>
-                                        <strong>calendário, feriados e grade semanal</strong>
-                                        <span class="sub">feriados BR offline + recessos customizáveis + aulas inteiras.</span>
+                                        <strong>calendário, feriados e critério por disciplina</strong>
+                                        <span class="sub">feriados BR offline + padrão 1 aula/sem (4h/60h, 2h/30h) + regra customizável.</span>
                                     </li>
                                     <li data-editable>
                                         <strong>motor guiado + fórmula livre + simulador</strong>
@@ -1505,7 +1505,7 @@
                     </div>
 
                     <footer class="slide-foot">
-                        <span class="chrome-label chrome-label--hint">HISTÓRICO GIT AUDITÁVEL · 12 COMMITS ATÔMICOS</span>
+                        <span class="chrome-label chrome-label--hint">HISTÓRICO GIT AUDITÁVEL · COMMITS ATÔMICOS</span>
                         <span class="chrome-label chrome-label--hint">DEVLOG.MD COMO TRILHA FACTUAL</span>
                     </footer>
                 </div>
@@ -1563,8 +1563,8 @@
                                         <span class="sub">dias da semana + aulas/dia calculando total letivo automaticamente.</span>
                                     </li>
                                     <li data-editable>
-                                        <strong>margem exata em aulas inteiras</strong>
-                                        <span class="sub">pré-preenchimento por dia e aviso não-bloqueante em feriados.</span>
+                                        <strong>padrão 1 aula/sem + regra customizável</strong>
+                                        <span class="sub">4h em 60h e 2h em 30h (máx. 4 faltas em 16 sem), ou 2 chamadas/dia e modo livre.</span>
                                     </li>
                                 </ul>
                             </div>
@@ -1636,15 +1636,15 @@
 
                     <div class="slide-body">
                         <div class="kicker reveal delay-1">COBERTURA AUTOMATIZADA MULTIPLATAFORMA</div>
-                        <h2 class="h2 reveal delay-2" data-editable>72 testes reais. 3 sistemas operacionais.</h2>
+                        <h2 class="h2 reveal delay-2" data-editable>76 testes reais. 3 sistemas operacionais.</h2>
 
                         <div class="chart-grid reveal delay-3">
                             <div style="display:flex; flex-direction:column; gap:30px;">
                                 <div class="stats-row stats-row--two">
                                     <div class="stat-card">
-                                        <div class="stat-value" style="font-size:86px;">72</div>
+                                        <div class="stat-value" style="font-size:86px;">76</div>
                                         <div class="stat-label">testes passando</div>
-                                        <div class="stat-note">66 Vitest (9 arquivos) + 6 Rust SQLite in-memory</div>
+                                        <div class="stat-note">70 Vitest (9 arquivos) + 6 Rust SQLite in-memory</div>
                                     </div>
                                     <div class="stat-card">
                                         <div class="stat-value" style="font-size:86px;">7</div>
@@ -1669,35 +1669,35 @@
                             </div>
 
                             <div class="bar-chart-wrap">
-                                <div class="kicker" style="margin-bottom:10px;">DISTRIBUIÇÃO DOS 72 TESTES AUTOMATIZADOS</div>
+                                <div class="kicker" style="margin-bottom:10px;">DISTRIBUIÇÃO DOS 76 TESTES AUTOMATIZADOS</div>
                                 <div class="bar-track">
                                     <div class="bar-col">
                                         <span class="bar-val">17</span>
-                                        <div class="bar-fill" style="height: 85%;"></div>
+                                        <div class="bar-fill" style="height: 82%;"></div>
                                     </div>
                                     <div class="bar-col bar-col--accent">
                                         <span class="bar-val">11</span>
-                                        <div class="bar-fill" style="height: 55%;"></div>
+                                        <div class="bar-fill" style="height: 54%;"></div>
                                     </div>
                                     <div class="bar-col">
                                         <span class="bar-val">8</span>
-                                        <div class="bar-fill" style="height: 42%;"></div>
+                                        <div class="bar-fill" style="height: 40%;"></div>
                                     </div>
                                     <div class="bar-col">
                                         <span class="bar-val">8</span>
-                                        <div class="bar-fill" style="height: 42%;"></div>
+                                        <div class="bar-fill" style="height: 40%;"></div>
                                     </div>
                                     <div class="bar-col">
                                         <span class="bar-val">7</span>
-                                        <div class="bar-fill" style="height: 36%;"></div>
+                                        <div class="bar-fill" style="height: 35%;"></div>
                                     </div>
                                     <div class="bar-col">
                                         <span class="bar-val">6</span>
-                                        <div class="bar-fill" style="height: 32%;"></div>
+                                        <div class="bar-fill" style="height: 30%;"></div>
                                     </div>
                                     <div class="bar-col">
-                                        <span class="bar-val">15</span>
-                                        <div class="bar-fill" style="height: 75%;"></div>
+                                        <span class="bar-val">19</span>
+                                        <div class="bar-fill" style="height: 92%;"></div>
                                     </div>
                                 </div>
                                 <div class="bar-labels">
@@ -1762,7 +1762,7 @@
                         <div class="quote-wrap">
                             <div class="quote-mark reveal delay-1" aria-hidden="true">“</div>
                             <blockquote class="quote-text reveal delay-2" data-editable>
-                                a IA acelerou o código, mas a qualidade veio dos contratos prévios, dos 72 testes e da supervisão humana crítica.
+                                a IA acelerou o código, mas a qualidade veio dos contratos prévios, dos 76 testes e da supervisão humana crítica.
                             </blockquote>
                         </div>
 

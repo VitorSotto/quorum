@@ -26,7 +26,7 @@ O contrato único [QuorumRepository](src/repositories/types.ts) seleciona automa
 ## Funcionalidades Principais (`RF01`–`RF12`)
 
 - **Semestres, Calendário e Feriados (`RF01`):** datas de início/fim do semestre letivo, cálculo offline dos feriados nacionais brasileiros (fixos + móveis a partir da Páscoa pelo algoritmo Meeus-Jones-Butcher) e edição/adição de feriados municipais ou recessos.
-- **Grade Semanal e Carga Horária (`RF02`):** cadastro de disciplinas em modo **Calendário do Semestre** (grade semanal por dia + aulas/dia, descontando feriados automaticamente) ou **Manual** (`totalHours` e `hoursPerClass`), além da visualização consolidada da semana do estudante.
+- **Grade Semanal, Critério de Faltas e Carga Horária (`RF02`):** cadastro de disciplinas em modo **Calendário do Semestre** (grade semanal por dia + aulas/dia, descontando feriados automaticamente) ou **Manual**, com **critério customizável de contagem de faltas por professor** — por padrão, **1 aula/semana** (`4h` em disciplinas de `60h` ou `2h` em disciplinas de `30h`, totalizando no máximo **4 faltas** em 16 semanas letivas), com presets para `2 chamadas/dia (2h)` e modo totalmente **Personalizado**, além da visualização consolidada da semana do estudante.
 - **Controle de Faltas por Aula Inteira (`RF03`, `RF04`):** lançamento por data com pré-preenchimento pela grade semanal, avisos não-bloqueantes para feriados ou dias fora da grade, cálculo automático de presença %, horas/aulas perdidas, margem de **aulas inteiras restantes** e status visual (`Seguro` / `Atenção` / `Reprovado`).
 - **Motor de Notas Configurável (`RF05`, `RF06`, `RF07`):**
   - Variáveis customizáveis por disciplina (`P1`, `P2`, `T1`, `L1`, `SUB`, `BONUS`, etc.) com nota máxima, peso e status lançada/pendente.
@@ -95,6 +95,7 @@ pnpm tauri build
 > ```
 
 > **Demo Web em produção (Vercel):** [https://quorum.vitorsotto.com](https://quorum.vitorsotto.com)  
+> **Apresentação (Slides online):** [https://quorum.vitorsotto.com/slides/](https://quorum.vitorsotto.com/slides/)  
 > **Instaladores Desktop Multi-SO (GitHub Releases):** [https://github.com/VitorSotto/quorum/releases/latest](https://github.com/VitorSotto/quorum/releases/latest) (Windows `.msi`/`.exe` PT-BR, macOS Apple Silicon `.dmg`, Linux `.deb`/`.rpm`/`.AppImage`)
 
 > **Link de Download na Landing Page (opcional):** defina `NEXT_PUBLIC_DOWNLOAD_URL` no ambiente de build (configurado na Vercel para `https://github.com/VitorSotto/quorum/releases/latest`); quando omitida, a seção de download orienta o build local via `pnpm tauri build`.
