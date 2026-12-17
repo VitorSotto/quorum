@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quorum — Controle de Faltas e Notas Acadêmicas (UFSCar 2026/2)</title>
+
+    <!-- Google Fonts: Broadside Monolith (Barlow 400-900 + IBM Plex Mono 400-700) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           BROADSIDE LAYOUT + QUORUM MASTER.MD PALETTE (1920x1080 FIXED STAGE)
+           Tokens from design-system/quorum/MASTER.md:
+           Canvas #0A0E0D · Surface #111715 · Border #212E2A · Foreground #F1F5F3
+           Muted #97AAA3 · Quorum Primary #10B981 · Primary Ink #042F2E
+           Flat plane only — 0px border-radius, 1px hairline dividers, no shadows
+           =========================================== */
+        :root {
+            /* Palette (Quorum MASTER.md Dark + Emerald Register) */
+            --ink-black: #0A0E0D;
+            --ink-black-alt: #111715;
+            --ink-on-accent: #042F2E;
+            --fire-orange: #10B981;
+            --cream: #F1F5F3;
+            --cream-muted: #97AAA3;
+            --cream-hint: #4B5B56;
+            --border-dark: #212E2A;
+
+            /* Ink-on-emerald overlays (derived from Quorum --primary-foreground #042F2E) */
+            --ink-on-orange-body: rgba(4, 47, 46, 0.84);
+            --ink-on-orange-hint: rgba(4, 47, 46, 0.68);
+            --ink-on-orange-faint: rgba(4, 47, 46, 0.52);
+            --ink-on-orange-border: rgba(4, 47, 46, 0.24);
+
+            /* Viewport & stage defaults */
+            --stage-bg: #050807;
+            --slide-bg: #0A0E0D;
+
+            /* Typography families */
+            --font-sans: 'Barlow', sans-serif;
+            --font-mono: 'IBM Plex Mono', monospace;
+
+            /* Spacing at 1920x1080 stage coordinates */
+            --pad-x: 106px;
+            --pad-y: 58px;
+            --gap-lg: 38px;
+            --gap-md: 22px;
+            --gap-sm: 11px;
+
+            /* Motion */
+            --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+            --dur-enter: 0.52s;
+        }
+
+        /* ===========================================
+           RESET
+           =========================================== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ===========================================
+           FIXED 16:9 STAGE: MANDATORY BASE STYLES
+           Include this ENTIRE file in every presentation.
+           Slides are authored at 1920×1080 and scaled as a whole.
+           =========================================== */
+
+        /* 1. Lock the browser viewport */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        /* 2. Full-window deck viewport */
+        .deck-viewport {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        /* 3. Fixed 16:9 design canvas.
+           JavaScript sets transform: translate(...) scale(...). */
+        .deck-stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            transform-origin: 0 0;
+            background: var(--slide-bg, #fff);
+        }
+
+        /* 4. Slides stack inside the fixed stage.
+           Content must be laid out at 1920×1080, not reflowed per device. */
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            display: block;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            background: var(--slide-bg, #fff);
+        }
+
+        .slide.active,
+        .slide.visible {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 1;
+        }
+
+        /* 5. Keep media inside authored slide bounds */
+        img,
+        video,
+        canvas,
+        svg {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        /* 6. Presentation chrome stays outside the slide design system */
+        .deck-controls {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+
+        /* 7. Print one fixed-size slide per page */
+        @media print {
+            html,
+            body {
+                width: 1920px;
+                height: auto;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-viewport {
+                position: static;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-stage {
+                position: static;
+                width: auto;
+                height: auto;
+                transform: none !important;
+                background: none;
+            }
+
+            .slide {
+                position: relative;
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                pointer-events: auto !important;
+                width: 1920px;
+                height: 1080px;
+                break-after: page;
+                page-break-after: always;
+            }
+
+            .slide:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+
+            .deck-controls,
+            .edit-hotzone,
+            .edit-toggle,
+            .edit-toast {
+                display: none !important;
+            }
+
+            .reveal {
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
+
+        @page {
+            size: 1920px 1080px;
+            margin: 0;
+        }
+
+        /* 8. Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+
+        /* ===========================================
+           BROADSIDE REGISTERS (DARK & ORANGE)
+           =========================================== */
+        body {
+            font-family: var(--font-sans);
+            color: var(--cream);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .slide {
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        .slide-inner {
+            width: 1920px;
+            height: 1080px;
+            padding: var(--pad-y) var(--pad-x) 98px var(--pad-x);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        /* Dark register (default for content slides) */
+        .slide--dark {
+            background: var(--ink-black);
+            color: var(--cream);
+        }
+
+        /* Emerald register (cover, chapter, statement, demo, closing) */
+        .slide--orange {
+            background: var(--fire-orange);
+            color: var(--ink-on-accent);
+        }
+
+        /* ===========================================
+           BROADSIDE CHROME FRAME (CONTENT SLIDES ONLY)
+           =========================================== */
+        .slide-chrome {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-dark);
+            margin-bottom: 28px;
+            flex-shrink: 0;
+        }
+
+        .slide-foot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-dark);
+            margin-top: 28px;
+            flex-shrink: 0;
+        }
+
+        .chrome-label {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--cream-muted);
+        }
+
+        .chrome-label--accent {
+            color: var(--fire-orange);
+        }
+
+        .chrome-label--hint {
+            color: var(--cream-hint);
+        }
+
+        /* ===========================================
+           BROADSIDE TYPOGRAPHY SCALE (1920x1080)
+           Lowercase Barlow display + Uppercase IBM Plex Mono chrome
+           =========================================== */
+        .display {
+            font-family: var(--font-sans);
+            font-size: 220px;
+            font-weight: 900;
+            line-height: 0.88;
+            letter-spacing: -0.04em;
+            text-transform: none;
+        }
+
+        .h1 {
+            font-family: var(--font-sans);
+            font-size: 132px;
+            font-weight: 800;
+            line-height: 0.92;
+            letter-spacing: -0.03em;
+            text-transform: none;
+        }
+
+        .h2 {
+            font-family: var(--font-sans);
+            font-size: 76px;
+            font-weight: 700;
+            line-height: 1.06;
+            letter-spacing: -0.02em;
+            text-transform: none;
+        }
+
+        .h3 {
+            font-family: var(--font-sans);
+            font-size: 44px;
+            font-weight: 600;
+            line-height: 1.18;
+            letter-spacing: -0.015em;
+            text-transform: none;
+        }
+
+        .lead {
+            font-family: var(--font-sans);
+            font-size: 31px;
+            font-weight: 400;
+            line-height: 1.45;
+        }
+
+        .body-text {
+            font-family: var(--font-sans);
+            font-size: 24px;
+            font-weight: 400;
+            line-height: 1.52;
+        }
+
+        .caption {
+            font-family: var(--font-sans);
+            font-size: 19px;
+            font-weight: 400;
+            line-height: 1.45;
+        }
+
+        .kicker {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--fire-orange);
+            margin-bottom: 14px;
+        }
+
+        .slide--orange .kicker {
+            color: var(--ink-on-orange-hint);
+        }
+
+        .slide--orange .display,
+        .slide--orange .h1,
+        .slide--orange .h2,
+        .slide--orange .h3 {
+            color: var(--ink-on-accent);
+        }
+
+        .slide--orange .lead,
+        .slide--orange .body-text {
+            color: var(--ink-on-orange-body);
+        }
+
+        .broadside-num {
+            font-family: var(--font-mono);
+            font-size: 22px;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--ink-on-orange-faint);
+        }
+
+        .slide--dark .broadside-num {
+            color: var(--cream-hint);
+        }
+
+        .rule {
+            width: 38px;
+            height: 2px;
+            background: var(--fire-orange);
+            flex-shrink: 0;
+        }
+
+        .slide--orange .rule {
+            background: var(--ink-on-accent);
+        }
+
+        .rule-full {
+            width: 100%;
+            height: 1px;
+            background: var(--border-dark);
+        }
+
+        .slide--orange .rule-full {
+            background: var(--ink-on-orange-border);
+        }
+
+        .tag {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--fire-orange);
+            border: 1px solid var(--fire-orange);
+            padding: 6px 14px;
+        }
+
+        .slide--orange .tag {
+            color: var(--ink-on-accent);
+            border-color: var(--ink-on-orange-faint);
+        }
+
+        .mono-inline {
+            font-family: var(--font-mono);
+            font-size: 0.88em;
+            color: var(--fire-orange);
+        }
+
+        .slide--orange .mono-inline {
+            color: var(--ink-on-accent);
+            font-weight: 700;
+        }
+
+        /* ===========================================
+           BROADSIDE SIGNATURE COMPONENTS
+           =========================================== */
+
+        /* Slash bullet lists (capped at 3 items) */
+        .slash-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .slash-list li {
+            position: relative;
+            padding-left: 34px;
+            font-size: 27px;
+            line-height: 1.42;
+            color: var(--cream);
+        }
+
+        .slash-list li::before {
+            content: "/";
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            color: var(--fire-orange);
+        }
+
+        .slash-list li strong {
+            font-weight: 700;
+            color: var(--cream);
+        }
+
+        .slash-list li span.sub {
+            display: block;
+            margin-top: 5px;
+            font-size: 21px;
+            color: var(--cream-muted);
+            line-height: 1.42;
+        }
+
+        .compare-panel--orange .slash-list li,
+        .slide--orange .slash-list li {
+            color: var(--ink-on-accent);
+        }
+
+        .compare-panel--orange .slash-list li strong,
+        .slide--orange .slash-list li strong {
+            color: var(--ink-on-accent);
+        }
+
+        .compare-panel--orange .slash-list li::before,
+        .slide--orange .slash-list li::before {
+            color: rgba(4, 47, 46, 0.52);
+        }
+
+        .compare-panel--orange .slash-list li span.sub,
+        .slide--orange .slash-list li span.sub {
+            color: var(--ink-on-orange-body);
+        }
+
+        /* Content body flex container */
+        .slide-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 0;
+        }
+
+        /* Split 2-column layout */
+        .split-grid {
+            display: grid;
+            grid-template-columns: 1.08fr 0.92fr;
+            gap: 64px;
+            align-items: start;
+            margin-top: 34px;
+        }
+
+        /* Compare panels (left dark / right fire-orange payoff) */
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            margin-top: 30px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .compare-panel-left {
+            padding: 36px 54px 36px 0;
+            border-top: 1px solid var(--border-dark);
+            border-right: 1px solid var(--border-dark);
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .compare-panel-right {
+            padding: 36px 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .compare-panel--orange {
+            background: var(--fire-orange);
+            color: var(--ink-on-accent);
+        }
+
+        .compare-panel--orange .kicker {
+            color: var(--ink-on-orange-hint);
+        }
+
+        .compare-panel--orange .h3 {
+            color: var(--ink-on-accent);
+        }
+
+        /* Top-border-only Stat Cards */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 44px;
+            margin-top: 42px;
+        }
+
+        .stats-row--two {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 36px;
+            margin-top: 0;
+        }
+
+        .stat-card {
+            border-top: 1px solid var(--border-dark);
+            padding: 28px 20px 16px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .stat-value {
+            font-family: var(--font-sans);
+            font-size: 104px;
+            font-weight: 900;
+            line-height: 0.96;
+            letter-spacing: -0.04em;
+            color: var(--fire-orange);
+        }
+
+        .stat-label {
+            font-size: 25px;
+            font-weight: 600;
+            line-height: 1.3;
+            color: var(--cream);
+        }
+
+        .stat-note {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            line-height: 1.5;
+            color: var(--cream-muted);
+        }
+
+        /* Spec / Formula flat code block (no radius, 1px hairline border) */
+        .spec-box {
+            background: var(--ink-black-alt);
+            border: 1px solid var(--border-dark);
+            padding: 30px 34px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .spec-code {
+            font-family: var(--font-mono);
+            font-size: 23px;
+            line-height: 1.5;
+            color: var(--cream);
+        }
+
+        .spec-code .hl {
+            color: var(--fire-orange);
+            font-weight: 700;
+        }
+
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-dark);
+            font-family: var(--font-mono);
+            font-size: 16px;
+            color: var(--cream-muted);
+        }
+
+        .spec-row strong {
+            color: var(--cream);
+            font-weight: 700;
+        }
+
+        /* Architecture diagram (strictly flat, 1px hairline borders) */
+        .arch-stack {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 30px;
+        }
+
+        .arch-band {
+            border: 1px solid var(--border-dark);
+            background: var(--ink-black-alt);
+            padding: 24px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .arch-band--full {
+            grid-column: 1 / -1;
+        }
+
+        .arch-band--accent {
+            border-color: var(--fire-orange);
+            background: #0A291F;
+        }
+
+        .arch-title {
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--cream);
+        }
+
+        .arch-desc {
+            font-size: 20px;
+            color: var(--cream-muted);
+            margin-top: 4px;
+        }
+
+        .arch-meta {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--fire-orange);
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        /* Fadelist (SPACE10 3-stage descending opacity stack) */
+        .fadelist-grid {
+            display: grid;
+            grid-template-columns: 0.92fr 1.08fr;
+            gap: 72px;
+            align-items: center;
+            flex: 1;
+        }
+
+        .fadelist-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .fadelist-word {
+            font-family: var(--font-sans);
+            font-size: 126px;
+            font-weight: 900;
+            line-height: 0.96;
+            letter-spacing: -0.04em;
+            color: var(--cream);
+        }
+
+        .fadelist-word--1 { opacity: 1; color: var(--fire-orange); }
+        .fadelist-word--2 { opacity: 0.5; }
+        .fadelist-word--3 { opacity: 0.22; }
+
+        .timeline-list {
+            display: flex;
+            flex-direction: column;
+            gap: 26px;
+        }
+
+        .timeline-item {
+            border-top: 1px solid var(--border-dark);
+            padding-top: 18px;
+        }
+
+        .timeline-item .kicker {
+            margin-bottom: 8px;
+        }
+
+        /* Broadside Vertical Bar Chart */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 0.85fr 1.15fr;
+            gap: 64px;
+            align-items: end;
+            margin-top: 32px;
+            flex: 1;
+        }
+
+        .bar-chart-wrap {
+            display: flex;
+            flex-direction: column;
+            height: 460px;
+        }
+
+        .bar-track {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 22px;
+            align-items: end;
+            border-left: 1px solid var(--border-dark);
+            border-bottom: 1px solid var(--border-dark);
+            padding: 20px 12px 0 24px;
+        }
+
+        .bar-col {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: stretch;
+            gap: 10px;
+        }
+
+        .bar-val {
+            font-family: var(--font-mono);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--cream-muted);
+            text-align: center;
+        }
+
+        .bar-col--accent .bar-val {
+            color: var(--fire-orange);
+        }
+
+        .bar-fill {
+            width: 100%;
+            background: var(--cream-hint);
+        }
+
+        .bar-col--accent .bar-fill {
+            background: var(--fire-orange);
+        }
+
+        .bar-labels {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 22px;
+            padding: 14px 12px 0 24px;
+        }
+
+        .bar-label {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--cream-muted);
+            text-align: center;
+        }
+
+        /* Pull Quote */
+        .quote-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .quote-mark {
+            font-family: var(--font-sans);
+            font-size: 170px;
+            font-weight: 900;
+            line-height: 0.58;
+            color: var(--fire-orange);
+            margin-top: 24px;
+        }
+
+        .quote-text {
+            font-family: var(--font-sans);
+            font-size: 62px;
+            font-weight: 700;
+            line-height: 1.14;
+            letter-spacing: -0.02em;
+            color: var(--cream);
+            max-width: 86%;
+        }
+
+        .pillars-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-top: 38px;
+        }
+
+        .pillar {
+            border-top: 1px solid var(--border-dark);
+            padding-top: 20px;
+        }
+
+        /* Geometric Q Brand Mark (Quorum Dark Emerald, 0px radius) */
+        .q-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            background: var(--ink-on-accent);
+            color: var(--fire-orange);
+            font-family: var(--font-sans);
+            font-size: 36px;
+            font-weight: 900;
+            letter-spacing: -0.04em;
+        }
+
+        /* Orange declarative slide layout */
+        .decl-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .decl-center {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            max-width: 1580px;
+        }
+
+        .decl-foot {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-top: 1px solid var(--ink-on-orange-border);
+            padding-top: 22px;
+            gap: 32px;
+        }
+
+        .team-grid {
+            display: flex;
+            gap: 48px;
+        }
+
+        .team-member {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .team-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--ink-on-accent);
+        }
+
+        .team-ra {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--ink-on-orange-hint);
+        }
+
+        /* Demo steps on Slide 12 (Orange) */
+        .demo-steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 36px;
+            margin-top: 24px;
+        }
+
+        .demo-step {
+            border-top: 2px solid var(--ink-on-accent);
+            padding-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .demo-step-num {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--ink-on-orange-hint);
+        }
+
+        .demo-step-title {
+            font-size: 30px;
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            color: var(--ink-on-accent);
+        }
+
+        .demo-step-desc {
+            font-size: 21px;
+            line-height: 1.45;
+            color: var(--ink-on-orange-body);
+        }
+
+        /* ===========================================
+           ENTRANCE ANIMATIONS (STAGGERED REVEAL)
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity var(--dur-enter) var(--ease-enter),
+                        transform var(--dur-enter) var(--ease-enter);
+        }
+
+        .slide.visible .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .delay-1 { transition-delay: 0.06s; }
+        .delay-2 { transition-delay: 0.14s; }
+        .delay-3 { transition-delay: 0.22s; }
+        .delay-4 { transition-delay: 0.30s; }
+        .delay-5 { transition-delay: 0.38s; }
+
+        /* ===========================================
+           OUTSIDE-STAGE PRESENTATION CHROME (NAV + TIMER + INLINE EDIT)
+           =========================================== */
+        .deck-controls {
+            bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 12px;
+            background: rgba(10, 14, 13, 0.92);
+            border: 1px solid var(--border-dark);
+            white-space: nowrap;
+        }
+
+        .nav-dots {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .nav-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            border: none;
+            background: var(--cream-hint);
+            cursor: pointer;
+            padding: 0;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .nav-dot.active {
+            background: var(--fire-orange);
+            transform: scale(1.3);
+        }
+
+        .nav-counter {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            color: var(--cream-muted);
+            padding-left: 8px;
+            border-left: 1px solid var(--border-dark);
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .timer-pill {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            color: var(--cream);
+            background: transparent;
+            border: 1px solid var(--border-dark);
+            padding: 2px 7px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .timer-pill.running {
+            border-color: var(--fire-orange);
+            color: var(--fire-orange);
+        }
+
+        /* Inline editing hotzone & toggle (JS-controlled hover, 400ms grace) */
+        .edit-hotzone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 80px;
+            z-index: 10000;
+            cursor: pointer;
+        }
+
+        .edit-toggle {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            padding: 8px 14px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            background: var(--ink-black);
+            color: var(--cream);
+            border: 1px solid var(--fire-orange);
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            z-index: 10001;
+        }
+
+        .edit-toggle.show,
+        .edit-toggle.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .edit-toggle.active {
+            background: var(--fire-orange);
+            color: var(--ink-on-accent);
+            font-weight: 700;
+        }
+
+        .edit-mode [data-editable] {
+            outline: 1px dashed rgba(16, 185, 129, 0.7);
+            outline-offset: 4px;
+        }
+
+        .slide--orange.edit-mode [data-editable],
+        .edit-mode .slide--orange [data-editable] {
+            outline-color: rgba(4, 47, 46, 0.55);
+        }
+
+        .edit-toast {
+            position: fixed;
+            top: 16px;
+            right: 20px;
+            padding: 8px 14px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            background: var(--ink-black);
+            color: var(--fire-orange);
+            border: 1px solid var(--fire-orange);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            z-index: 10002;
+        }
+
+        .edit-toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Inline Edit Controls (hover top-left or press E; Ctrl+S exports HTML) -->
+    <div class="edit-hotzone" aria-hidden="true"></div>
+    <button class="edit-toggle" id="editToggle" type="button" title="Modo de edição (E)">EDITAR (E)</button>
+    <div class="edit-toast" id="editToast" role="status" aria-live="polite"></div>
+
+    <!-- Fixed 16:9 Scaled Stage -->
+    <div class="deck-viewport">
+        <main class="deck-stage" id="deckStage">
+
+            <!-- ===================================================
+                 SLIDE 01: COVER (ORANGE REGISTER — NO CHROME)
+                 Tempo sugerido: 0:45
+                 =================================================== -->
+            <section class="slide slide--orange active visible" data-slide="1">
+                <div class="slide-inner">
+                    <div class="decl-top reveal delay-1">
+                        <span class="broadside-num">01 / 14 · UFSCAR 2026/2</span>
+                        <div style="display:flex; align-items:center; gap:16px;">
+                            <span class="tag">APLICAÇÕES DE IA GENERATIVA · 1004767</span>
+                            <span class="q-mark" aria-hidden="true">Q</span>
+                        </div>
+                    </div>
+
+                    <div class="decl-center">
+                        <div class="rule reveal delay-1"></div>
+                        <h1 class="display reveal delay-2" data-editable>quorum.</h1>
+                        <p class="lead reveal delay-3" style="max-width: 1180px;" data-editable>
+                            controle de faltas e notas acadêmicas local-first — um núcleo seguro em typescript, dois runtimes (tauri/sqlite e next.js/indexeddb) e engenharia assistida por ia sob tdd.
+                        </p>
+                    </div>
+
+                    <div class="decl-foot reveal delay-4">
+                        <div class="team-grid">
+                            <div class="team-member">
+                                <span class="team-name" data-editable>Vitor Sotto Rodrigues</span>
+                                <span class="team-ra">RA 858183</span>
+                            </div>
+                            <div class="team-member">
+                                <span class="team-name" data-editable>Luca Kenji Bannai</span>
+                                <span class="team-ra">RA 859433</span>
+                            </div>
+                            <div class="team-member">
+                                <span class="team-name" data-editable>Kaio Nicholas Da Silva Garcia</span>
+                                <span class="team-ra">RA 858180</span>
+                            </div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="broadside-num" style="color:var(--ink-on-accent);">QUORUM.VITORSOTTO.COM</div>
+                            <div class="team-ra" style="margin-top:4px;">GITHUB.COM/VITORSOTTO/QUORUM</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 02: THE PROBLEM (DARK REGISTER — SPLIT)
+                 Tempo sugerido: 1:00
+                 =================================================== -->
+            <section class="slide slide--dark" data-slide="2">
+                <div class="slide-inner">
+                    <header class="slide-chrome">
+                        <span class="chrome-label chrome-label--accent">01 / O PROBLEMA</span>
+                        <span class="chrome-label">TRABALHO T3 · QUORUM</span>
+                        <span class="chrome-label">02 / 14</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <div class="kicker reveal delay-1">CONTEXTO UNIVERSITÁRIO REAL</div>
+                        <h2 class="h2 reveal delay-2" data-editable>faltas em dias inteiros.<br>notas em fórmulas próprias.</h2>
+
+                        <div class="split-grid">
+                            <ul class="slash-list reveal delay-3">
+                                <li data-editable>
+                                    <strong>regras heterogêneas por disciplina</strong>
+                                    <span class="sub">substitutivas, médias internas de listas e bônus com teto quebram planilhas improvisadas.</span>
+                                </li>
+                                <li data-editable>
+                                    <strong>faltas dependem do calendário real</strong>
+                                    <span class="sub">estudantes faltam encontros inteiros (2h ou 4h/dia), descontando feriados do semestre.</span>
+                                </li>
+                                <li data-editable>
+                                    <strong>dependência de nuvem e login</strong>
+                                    <span class="sub">portais institucionais não simulam metas offline e apps remotos expõem dados acadêmicos.</span>
+                                </li>
+                            </ul>
+
+                            <div class="spec-box reveal delay-4">
+                                <div class="kicker" style="margin-bottom:0;">EXEMPLO REAL DO PLANO DE ENSINO</div>
+                                <div class="spec-code">
+                                    <span class="hl">0.4</span> * max(P1, SUB)<br>
+                                    + <span class="hl">0.4</span> * P2<br>
+                                    + <span class="hl">0.2</span> * avg(L1, L2)
+                                </div>
+                                <div class="spec-row">
+                                    <span>FREQUÊNCIA 60H · 2H/AULA · 75%</span>
+                                    <strong>MÁX. 7 AULAS (14H)</strong>
+                                </div>
+                                <div class="spec-row">
+                                    <span>8 AULAS PERDIDAS (16H)</span>
+                                    <strong style="color:var(--fire-orange);">REPROVADO POR FALTA</strong>
+                                </div>
+                                <div class="spec-row">
+                                    <span>1 OU 2+ AVALIAÇÕES PENDENTES</span>
+                                    <strong>SIMULADOR DE META</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="slide-foot">
+                        <span class="chrome-label chrome-label--hint">PROJETO.MD · SEÇÃO 1</span>
+                        <span class="chrome-label chrome-label--hint">ALVO: GRADUAÇÃO E PÓS-GRADUAÇÃO</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 03: SCOPE & BOUNDARIES (COMPARE DARK / ORANGE)
+                 Tempo sugerido: 1:00
+                 =================================================== -->
+            <section class="slide slide--dark" data-slide="3">
+                <div class="slide-inner">
+                    <header class="slide-chrome">
+                        <span class="chrome-label chrome-label--accent">02 / ESCOPO E DECISÃO</span>
+                        <span class="chrome-label">FRONTEIRAS CLARAS DESDE O DIA 1</span>
+                        <span class="chrome-label">03 / 14</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <h2 class="h2 reveal delay-1" data-editable>o que entrou — e o que ficou de fora.</h2>
+
+                        <div class="compare-grid reveal delay-2">
+                            <div class="compare-panel-left">
+                                <div>
+                                    <div class="kicker">FORA DE ESCOPO (PROIBIDO)</div>
+                                    <div class="h3" style="color:var(--cream-muted);">zero superfície de risco</div>
+                                </div>
+                                <ul class="slash-list">
+                                    <li data-editable>
+                                        <strong>sem login ou nuvem</strong>
+                                        <span class="sub">zero contas, Supabase, Firebase ou telemetria.</span>
+                                    </li>
+                                    <li data-editable>
+                                        <strong>sem scraping de portais</strong>
+                                        <span class="sub">nenhuma integração ou coleta em SIGAA.</span>
+                                    </li>
+                                    <li data-editable>
+                                        <strong>sem eval() ou new Function()</strong>
+                                        <span class="sub">zero execução dinâmica de código ou segredos no Git.</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="compare-panel-right compare-panel--orange">
+                                <div>
+                                    <div class="kicker">ENTREGUE NO MVP (RF01–RF12)</div>
+                                    <div class="h3">100% offline e portátil</div>
+                                </div>
+                                <ul class="slash-list">
+                                    <li data-editable>
+                                        <strong>calendário, feriados e grade semanal</strong>
+                                        <span class="sub">feriados BR offline + recessos customizáveis + aulas inteiras.</span>
+                                    </li>
+                                    <li data-editable>
+                                        <strong>motor guiado + fórmula livre + simulador</strong>
+                                        <span class="sub">parser próprio seguro e meta para 1 ou múltiplas pendentes.</span>
+                                    </li>
+                                    <li data-editable>
+                                        <strong>modo demo + backup json v1</strong>
+                                        <span class="sub">desktop nativo multi-SO + demo web estática na Vercel.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="slide-foot">
+                        <span class="chrome-label chrome-label--hint">RF01–RF12 · RNF01–RNF06</span>
+                        <span class="chrome-label chrome-label--hint">SEM CREDENCIAIS · SEM BACKEND REMOTO</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 04: CHAPTER — ARCHITECTURE (ORANGE, NO CHROME)
+                 Tempo sugerido: 0:30
+                 =================================================== -->
+            <section class="slide slide--orange" data-slide="4">
+                <div class="slide-inner">
+                    <div class="decl-top reveal delay-1">
+                        <span class="broadside-num">04 / ARQUITETURA</span>
+                        <span class="tag">PADRÃO ADAPTER / REPOSITORY</span>
+                    </div>
+
+                    <div class="decl-center">
+                        <div class="rule reveal delay-1"></div>
+                        <h1 class="h1 reveal delay-2" data-editable>um único núcleo.<br>dois runtimes.</h1>
+                        <p class="lead reveal delay-3" style="max-width: 1120px;" data-editable>
+                            mesmas regras de negócio em src/core/ e mesma interface compartilhada entre o app desktop (tauri v2 + rust + sqlite) e a demo web estática (next.js 15 + indexeddb).
+                        </p>
+                    </div>
+
+                    <div class="decl-foot reveal delay-4">
+                        <span class="broadside-num">DECISÃO ARQUITETURAL: REPOSITÓRIO ÚNICO + COMANDOS RUST TIPADOS</span>
+                        <span class="broadside-num">04 / 14</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 05: ARCHITECTURE DIAGRAM (DARK REGISTER)
+                 Tempo sugerido: 1:15
+                 =================================================== -->
+            <section class="slide slide--dark" data-slide="5">
+                <div class="slide-inner">
+                    <header class="slide-chrome">
+                        <span class="chrome-label chrome-label--accent">03 / ARQUITETURA DO SISTEMA</span>
+                        <span class="chrome-label">REPOSITÓRIO ÚNICO · PARIDADE TOTAL</span>
+                        <span class="chrome-label">05 / 14</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:32px;">
+                            <div>
+                                <div class="kicker reveal delay-1">QUATRO CAMADAS DESACOPLADAS</div>
+                                <h2 class="h2 reveal delay-2" data-editable>zero duplicação de cálculo.</h2>
+                            </div>
+                            <div style="display:flex; gap:12px;" class="reveal delay-2">
+                                <span class="tag">PRAGMA FOREIGN_KEYS + WAL</span>
+                                <span class="tag">CSP LOCAL SHA-256</span>
+                            </div>
+                        </div>
+
+                        <div class="arch-stack reveal delay-3">
+                            <div class="arch-band arch-band--full">
+                                <div>
+                                    <div class="arch-title">ui compartilhada · next.js 15 (static export) + shadcn/ui</div>
+                                    <div class="arch-desc">Landing Page (/) + Dashboard Bento Moderno (/app) + Tema Claro/Escuro + Estado reativo (useQuorum)</div>
+                                </div>
+                                <div class="arch-meta">SRC/APP/ · SRC/COMPONENTS/</div>
+                            </div>
+
+                            <div class="arch-band arch-band--full arch-band--accent">
+                                <div>
+                                    <div class="arch-title">domínio puro · zero ui, zero i/o</div>
+                                    <div class="arch-desc">Calendário UTC &amp; Feriados BR · Faltas por aula inteira · Parser Seguro · Simulador de Meta · Backup JSON v1</div>
+                                </div>
+                                <div class="arch-meta">SRC/CORE/ (100% TESTADO)</div>
+                            </div>
+
+                            <div class="arch-band">
+                                <div>
+                                    <div class="kicker" style="margin-bottom:6px;">RUNTIME WEB (NAVEGADOR)</div>
+                                    <div class="arch-title">IndexedDbRepository</div>
+                                    <div class="arch-desc">idb · 4 object stores · transações readwrite · cascade</div>
+                                </div>
+                                <div class="arch-meta">QUORUM.VITORSOTTO.COM</div>
+                            </div>
+
+                            <div class="arch-band">
+                                <div>
+                                    <div class="kicker" style="margin-bottom:6px;">RUNTIME DESKTOP (NATIVO)</div>
+                                    <div class="arch-title">TauriSqliteRepository → Rust</div>
+                                    <div class="arch-desc">17 comandos IPC · rusqlite bundled · ON DELETE CASCADE</div>
+                                </div>
+                                <div class="arch-meta">WIN · MACOS · LINUX</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="slide-foot">
+                        <span class="chrome-label chrome-label--hint">DESCARTADOS: MONOREPO (OVERHEAD) E TAURI-PLUGIN-SQL (SQL NO CLIENTE)</span>
+                        <span class="chrome-label chrome-label--hint">DETECTRUNTIME() AUTOMÁTICO</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 06: SAFE FORMULA ENGINE & SIMULATOR (DARK)
+                 Tempo sugerido: 1:15
+                 =================================================== -->
+            <section class="slide slide--dark" data-slide="6">
+                <div class="slide-inner">
+                    <header class="slide-chrome">
+                        <span class="chrome-label chrome-label--accent">04 / MOTOR DE NOTAS E SEGURANÇA</span>
+                        <span class="chrome-label">RNF01 · RF06 · RF07 · RF08</span>
+                        <span class="chrome-label">06 / 14</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <div class="kicker reveal delay-1">PARSER RECURSIVE DESCENT PRÓPRIO</div>
+                        <h2 class="h2 reveal delay-2" data-editable>expressões livres. execução segura.</h2>
+
+                        <div class="split-grid">
+                            <ul class="slash-list reveal delay-3">
+                                <li data-editable>
+                                    <strong>gramática ebnf estrita sem eval()</strong>
+                                    <span class="sub">operadores + - * / unários, parênteses e funções avg, min, max, clamp com posição exata de erro.</span>
+                                </li>
+                                <li data-editable>
+                                    <strong>limites anti-dos e proteção de protótipo</strong>
+                                    <span class="sub">máx. 500 chars, profundidade 32, 32 args; __proto__/toString bloqueados com Object.create(null).</span>
+                                </li>
+                                <li data-editable>
+                                    <strong>simulador de meta (1 ou 2+ pendentes)</strong>
+                                    <span class="sub">varredura N=200 + busca binária (40 iter.) cobre platôs em max/clamp, meta uniforme e cenários hipotéticos.</span>
+                                </li>
+                            </ul>
+
+                            <div class="spec-box reveal delay-4">
+                                <div class="kicker" style="margin-bottom:0;">PIPELINE DE AVALIAÇÃO AST</div>
+                                <div class="spec-code" style="font-size:20px;">
+                                    expr   := term (('+'|'-') term)*<br>
+                                    term   := unary (('*'|'/') unary)*<br>
+                                    unary  := ('+'|'-') unary | primary<br>
+                                    primary:= NUM | fn(args) | VAR | (expr)
+                                </div>
+                                <div class="spec-row">
+                                    <span>10 / 0 · P1 / (P2 - P2)</span>
+                                    <strong style="color:var(--fire-orange);">DIVISION_BY_ZERO</strong>
+                                </div>
+                                <div class="spec-row">
+                                    <span>0,4 * P1 (VÍRGULA BR)</span>
+                                    <strong>ERRO ORIENTATIVO POS. 1</strong>
+                                </div>
+                                <div class="spec-row">
+                                    <span>PRECISÃO NUMÉRICA</span>
+                                    <strong>EPSILON 1e-9 · CEIL 0,01</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="slide-foot">
+                        <span class="chrome-label chrome-label--hint">SRC/CORE/FORMULA/ · SRC/CORE/SIMULATOR.TS</span>
+                        <span class="chrome-label chrome-label--hint">0 OCORRÊNCIAS DE EVAL() EM TODO O REPOSITÓRIO</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 07: CHAPTER — AI ENGINEERING (ORANGE, NO CHROME)
+                 Tempo sugerido: 0:30
+                 =================================================== -->
+            <section class="slide slide--orange" data-slide="7">
+                <div class="slide-inner">
+                    <div class="decl-top reveal delay-1">
+                        <span class="broadside-num">07 / PROCESSO E IA GENERATIVA</span>
+                        <span class="tag">SUPERPOWERS · UI-UX-PRO-MAX · SHADCN · CTX7</span>
+                    </div>
+
+                    <div class="decl-center">
+                        <div class="rule reveal delay-1"></div>
+                        <h1 class="h1 reveal delay-2" data-editable>engenharia de prompt<br>guiada por evidência.</h1>
+                        <p class="lead reveal delay-3" style="max-width: 1180px;" data-editable>
+                            contexto ancorado em PROJETO.md e DEVLOG.md, execução em 5 marcos sob TDD, portões de aprovação humana e zero resultados inventados.
+                        </p>
+                    </div>
+
+                    <div class="decl-foot reveal delay-4">
+                        <span class="broadside-num">AGENTE: ANTIGRAVITY (GEMINI-4-NEON) VIA T3 CODE + SUBAGENTE REVISOR</span>
+                        <span class="broadside-num">07 / 14</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 08: INCREMENTAL PROCESS / FADELIST (DARK)
+                 Tempo sugerido: 1:00
+                 =================================================== -->
+            <section class="slide slide--dark" data-slide="8">
+                <div class="slide-inner">
+                    <header class="slide-chrome">
+                        <span class="chrome-label chrome-label--accent">05 / EVOLUÇÃO INCREMENTAL</span>
+                        <span class="chrome-label">3 FASES · 5 MARCOS · CONVENTIONAL COMMITS</span>
+                        <span class="chrome-label">08 / 14</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <div class="fadelist-grid">
+                            <div class="fadelist-stack reveal delay-1">
+                                <div class="fadelist-word fadelist-word--1">especificar</div>
+                                <div class="fadelist-word fadelist-word--2">construir</div>
+                                <div class="fadelist-word fadelist-word--3">auditar</div>
+                            </div>
+
+                            <div class="timeline-list reveal delay-2">
+                                <div class="timeline-item">
+                                    <div class="kicker">FASES 1 E 2 · CONTRATO E PLANO (4955B57 · A611469)</div>
+                                    <div class="body-text" data-editable>Leitura de <span class="mono-inline">descrição.pdf</span> e <span class="mono-inline">relatorio.tex</span>, definição de RF01–RF12, gramática EBNF, schema SQLite e plano TDD de 13 tarefas.</div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="kicker">MARCOS 1 A 3 · CORE, INDEXEDDB E UI (F63CC4C · FE466BA · 2804D77)</div>
+                                    <div class="body-text" data-editable>Domínio puro + repositório Web; escolha visual entre 3 protótipos (Bento Moderno + tema escuro) e auditoria completa de 16 pontos em navegador real.</div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="kicker">MARCOS 4, 5 E PÓS-M5 · DESKTOP, REVISÃO E CI/CD (17A744D → 6098F31)</div>
+                                    <div class="body-text" data-editable>Backend Rust/SQLite, revisão da branch inteira, auditoria ao vivo de <span class="mono-inline">quorum.exe</span>, simulador multi-pendentes, Release multi-SO e deploy Vercel.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="slide-foot">
+                        <span class="chrome-label chrome-label--hint">HISTÓRICO GIT AUDITÁVEL · 12 COMMITS ATÔMICOS</span>
+                        <span class="chrome-label chrome-label--hint">DEVLOG.MD COMO TRILHA FACTUAL</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 09: PROMPT ENGINEERING CASE 1 (COMPARE)
+                 Tempo sugerido: 1:15
+                 =================================================== -->
+            <section class="slide slide--dark" data-slide="9">
+                <div class="slide-inner">
+                    <header class="slide-chrome">
+                        <span class="chrome-label chrome-label--accent">06 / ENGENHARIA DE PROMPT · REGISTRO 1</span>
+                        <span class="chrome-label">REFINAMENTO DE REGRA DE NEGÓCIO NA FASE 1</span>
+                        <span class="chrome-label">09 / 14</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <h2 class="h2 reveal delay-1" data-editable>quando o humano corrigiu a IA.</h2>
+
+                        <div class="compare-grid reveal delay-2">
+                            <div class="compare-panel-left">
+                                <div>
+                                    <div class="kicker">PROPOSTA INICIAL DA IA</div>
+                                    <div class="h3" style="color:var(--cream-muted);">contador simples de faltas</div>
+                                </div>
+                                <ul class="slash-list">
+                                    <li data-editable>
+                                        <strong>total fixo de aulas digitado à mão</strong>
+                                        <span class="sub">não refletia dias letivos reais do semestre.</span>
+                                    </li>
+                                    <li data-editable>
+                                        <strong>ignorava blocos de aula por dia</strong>
+                                        <span class="sub">faltar 1 dia de 2 aulas (4h) não se traduzia em margem real de dias.</span>
+                                    </li>
+                                    <li data-editable>
+                                        <strong>sem feriados nem grade semanal</strong>
+                                        <span class="sub">aluno precisava descontar feriados manualmente.</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="compare-panel-right compare-panel--orange">
+                                <div>
+                                    <div class="kicker">APÓS 2 PROMPTS REAIS DO GRUPO</div>
+                                    <div class="h3">calendário + feriados + aulas inteiras</div>
+                                </div>
+                                <ul class="slash-list">
+                                    <li data-editable>
+                                        <strong>semestre com início, fim e feriados br offline</strong>
+                                        <span class="sub">páscoa via Meeus-Jones-Butcher + recessos customizáveis.</span>
+                                    </li>
+                                    <li data-editable>
+                                        <strong>grade semanal por disciplina</strong>
+                                        <span class="sub">dias da semana + aulas/dia calculando total letivo automaticamente.</span>
+                                    </li>
+                                    <li data-editable>
+                                        <strong>margem exata em aulas inteiras</strong>
+                                        <span class="sub">pré-preenchimento por dia e aviso não-bloqueante em feriados.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="slide-foot">
+                        <span class="chrome-label chrome-label--hint">IMPACTO: CORRIGIDO EM PROJETO.MD ANTES DA PRIMEIRA LINHA DE CÓDIGO</span>
+                        <span class="chrome-label chrome-label--hint">VALIDADO EM T01–T03</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 10: PROMPT CASES 2 & 3 — AUDITS (DARK STATS)
+                 Tempo sugerido: 1:15
+                 =================================================== -->
+            <section class="slide slide--dark" data-slide="10">
+                <div class="slide-inner">
+                    <header class="slide-chrome">
+                        <span class="chrome-label chrome-label--accent">07 / ENGENHARIA DE PROMPT · REGISTROS 2 E 3</span>
+                        <span class="chrome-label">AUDITORIAS EMPÍRICAS ANTES DE CADA MARCO</span>
+                        <span class="chrome-label">10 / 14</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <div class="kicker reveal delay-1">LIÇÃO CENTRAL DE DESENVOLVIMENTO COM IA</div>
+                        <h2 class="h2 reveal delay-2" data-editable>compilar não significa funcionar.</h2>
+
+                        <div class="stats-row reveal delay-3">
+                            <div class="stat-card">
+                                <div class="stat-value">16</div>
+                                <div class="stat-label" data-editable>defeitos na auditoria de UI (Marco 3)</div>
+                                <div class="stat-note">SelectValue exibindo IDs crus (@base-ui/react), overflow no AlertDialog, reset loop em faltas e glare no modo escuro — 100% corrigidos.</div>
+                            </div>
+
+                            <div class="stat-card">
+                                <div class="stat-value">2+7</div>
+                                <div class="stat-label" data-editable>bugs na revisão de branch (Marco 5)</div>
+                                <div class="stat-note">2 críticos (TypeError em holidays:[null] e coerção totalHours=0→60) + 7 importantes (profundidade 32, __proto__, transação export_all, CSP).</div>
+                            </div>
+
+                            <div class="stat-card">
+                                <div class="stat-value">3</div>
+                                <div class="stat-label" data-editable>polimentos no executável quorum.exe</div>
+                                <div class="stat-note">Auditoria PE (dumpbin) + WebView2 CDP adicionou SQLite WAL/busy_timeout=5000, instaladores Windows em PT-BR e toast de pasta Downloads.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="slide-foot">
+                        <span class="chrome-label chrome-label--hint">TODOS OS BUGS CRÍTICOS CORRIGIDOS SOB TDD (RED → GREEN)</span>
+                        <span class="chrome-label chrome-label--hint">COMMITS 2804D77 · 1D10CC0 · 088DBF1</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 11: TESTS & CI VERIFICATION (DARK + BAR CHART)
+                 Tempo sugerido: 1:00
+                 =================================================== -->
+            <section class="slide slide--dark" data-slide="11">
+                <div class="slide-inner">
+                    <header class="slide-chrome">
+                        <span class="chrome-label chrome-label--accent">08 / TESTES, CI E RELEASES</span>
+                        <span class="chrome-label">EVIDÊNCIAS T01–T23 · VERIFICAÇÃO REAL</span>
+                        <span class="chrome-label">11 / 14</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <div class="kicker reveal delay-1">COBERTURA AUTOMATIZADA MULTIPLATAFORMA</div>
+                        <h2 class="h2 reveal delay-2" data-editable>72 testes reais. 3 sistemas operacionais.</h2>
+
+                        <div class="chart-grid reveal delay-3">
+                            <div style="display:flex; flex-direction:column; gap:30px;">
+                                <div class="stats-row stats-row--two">
+                                    <div class="stat-card">
+                                        <div class="stat-value" style="font-size:86px;">72</div>
+                                        <div class="stat-label">testes passando</div>
+                                        <div class="stat-note">66 Vitest (9 arquivos) + 6 Rust SQLite in-memory</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-value" style="font-size:86px;">7</div>
+                                        <div class="stat-label">instaladores v0.1.0</div>
+                                        <div class="stat-note">Win MSI/NSIS PT-BR · macOS DMG · Linux DEB/RPM/AppImage</div>
+                                    </div>
+                                </div>
+                                <div class="spec-box" style="padding:22px 26px; gap:12px;">
+                                    <div class="spec-row" style="border-top:none; padding-top:0;">
+                                        <span>CI GITHUB ACTIONS (#50164307866)</span>
+                                        <strong style="color:var(--fire-orange);">UBUNTU · MACOS · WIN ✓</strong>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span>AUDITORIA QUORUM.EXE (CDP + DUMPBIN)</span>
+                                        <strong>0 ERROS · 0 DLLS EXTERNAS</strong>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span>VERCEL PRODUÇÃO (QUORUM.VITORSOTTO.COM)</span>
+                                        <strong>HTTP 200 OK (/ E /APP/)</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bar-chart-wrap">
+                                <div class="kicker" style="margin-bottom:10px;">DISTRIBUIÇÃO DOS 72 TESTES AUTOMATIZADOS</div>
+                                <div class="bar-track">
+                                    <div class="bar-col">
+                                        <span class="bar-val">17</span>
+                                        <div class="bar-fill" style="height: 85%;"></div>
+                                    </div>
+                                    <div class="bar-col bar-col--accent">
+                                        <span class="bar-val">11</span>
+                                        <div class="bar-fill" style="height: 55%;"></div>
+                                    </div>
+                                    <div class="bar-col">
+                                        <span class="bar-val">8</span>
+                                        <div class="bar-fill" style="height: 42%;"></div>
+                                    </div>
+                                    <div class="bar-col">
+                                        <span class="bar-val">8</span>
+                                        <div class="bar-fill" style="height: 42%;"></div>
+                                    </div>
+                                    <div class="bar-col">
+                                        <span class="bar-val">7</span>
+                                        <div class="bar-fill" style="height: 36%;"></div>
+                                    </div>
+                                    <div class="bar-col">
+                                        <span class="bar-val">6</span>
+                                        <div class="bar-fill" style="height: 32%;"></div>
+                                    </div>
+                                    <div class="bar-col">
+                                        <span class="bar-val">15</span>
+                                        <div class="bar-fill" style="height: 75%;"></div>
+                                    </div>
+                                </div>
+                                <div class="bar-labels">
+                                    <span class="bar-label">VALID.</span>
+                                    <span class="bar-label" style="color:var(--fire-orange);">PARSER</span>
+                                    <span class="bar-label">SIMUL.</span>
+                                    <span class="bar-label">REPOS</span>
+                                    <span class="bar-label">CALEND.</span>
+                                    <span class="bar-label">RUST DB</span>
+                                    <span class="bar-label">FALT/NOT/BKP</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="slide-foot">
+                        <span class="chrome-label chrome-label--hint">RELEASE MULTI-SO: GITHUB.COM/VITORSOTTO/QUORUM/RELEASES/TAG/V0.1.0</span>
+                        <span class="chrome-label chrome-label--hint">0 WARNINGS · 0 REQUISIÇÕES EXTERNAS</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 12: LIVE DEMO BLUEPRINT (ORANGE, NO CHROME)
+                 Tempo sugerido: 3:00 (demo ao vivo!)
+                 =================================================== -->
+            <section class="slide slide--orange" data-slide="12">
+                <div class="slide-inner">
+                    <div class="decl-top reveal delay-1">
+                        <span class="broadside-num">12 / ROTEIRO DE DEMONSTRAÇÃO</span>
+                        <span class="tag">~3 MINUTOS · WEB + DESKTOP AO VIVO</span>
+                    </div>
+
+                    <div class="decl-center">
+                        <div class="rule reveal delay-1"></div>
+                        <h1 class="h1 reveal delay-2" data-editable>demonstração ao vivo.</h1>
+
+                        <div class="demo-steps reveal delay-3">
+                            <div class="demo-step">
+                                <span class="demo-step-num">PASSO 01 · RF12 / RF07 / RF09</span>
+                                <div class="demo-step-title" data-editable>landing + modo demo</div>
+                                <div class="demo-step-desc">Abrir <span class="mono-inline">quorum.vitorsotto.com</span>, testar erros no parser ao vivo (<span class="mono-inline">0,4*P1</span>, <span class="mono-inline">eval(1)</span>) e carregar o semestre 2026/2 em <span class="mono-inline">/app</span>.</div>
+                            </div>
+
+                            <div class="demo-step">
+                                <span class="demo-step-num">PASSO 02 · RF01–RF04</span>
+                                <div class="demo-step-title" data-editable>feriados, grade e faltas</div>
+                                <div class="demo-step-desc">Inspecionar os 5 feriados BR offline, alternar para Grade Semanal e lançar uma falta em data de feriado vendo o recálculo de aulas restantes.</div>
+                            </div>
+
+                            <div class="demo-step">
+                                <span class="demo-step-num">PASSO 03 · RF05–RF11</span>
+                                <div class="demo-step-title" data-editable>simulador + json + desktop</div>
+                                <div class="demo-step-desc">Simular meta com 1 e 2+ pendentes, exportar backup JSON e abrir o mesmo fluxo no app nativo <span class="mono-inline">quorum.exe</span> (Desktop · SQLite).</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="decl-foot reveal delay-4">
+                        <span class="broadside-num">HTTPS://QUORUM.VITORSOTTO.COM  ·  QUORUM.EXE (SQLITE LOCAL)</span>
+                        <span class="broadside-num">12 / 14</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 13: ETHICS & RESPONSIBILITY (DARK QUOTE)
+                 Tempo sugerido: 1:00
+                 =================================================== -->
+            <section class="slide slide--dark" data-slide="13">
+                <div class="slide-inner">
+                    <header class="slide-chrome">
+                        <span class="chrome-label chrome-label--accent">09 / ÉTICA, LIMITAÇÕES E APRENDIZADOS</span>
+                        <span class="chrome-label">RESPONSABILIDADE TÉCNICA COM IA GENERATIVA</span>
+                        <span class="chrome-label">13 / 14</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <div class="quote-wrap">
+                            <div class="quote-mark reveal delay-1" aria-hidden="true">“</div>
+                            <blockquote class="quote-text reveal delay-2" data-editable>
+                                a IA acelerou o código, mas a qualidade veio dos contratos prévios, dos 72 testes e da supervisão humana crítica.
+                            </blockquote>
+                        </div>
+
+                        <div class="pillars-row reveal delay-3">
+                            <div class="pillar">
+                                <div class="kicker">PRIVACIDADE LOCAL-FIRST</div>
+                                <div class="body-text" data-editable>Notas, faltas e justificativas médicas nunca deixam o dispositivo; 0 chamadas externas de rede verificadas.</div>
+                            </div>
+                            <div class="pillar">
+                                <div class="kicker">SEGURANÇA E LICENÇAS</div>
+                                <div class="body-text" data-editable>Zero <span class="mono-inline">eval()</span>, CSP local, permissão mínima <span class="mono-inline">core:default</span>, sem scraping de SIGAA e dependências MIT/Apache-2.0.</div>
+                            </div>
+                            <div class="pillar">
+                                <div class="kicker">LIMITAÇÕES TRANSPARENTES</div>
+                                <div class="body-text" data-editable>Sync manual via JSON; binários sem code signing pago (SmartScreen/Gatekeeper); recessos locais cadastrados manualmente.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="slide-foot">
+                        <span class="chrome-label chrome-label--hint">RELATÓRIO T3 · SEÇÕES 11, 12 E 13</span>
+                        <span class="chrome-label chrome-label--hint">ZERO PROMPTS OU TESTES FABRICADOS</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 14: CLOSING (ORANGE REGISTER — NO CHROME)
+                 Tempo sugerido: 0:30 + Perguntas
+                 =================================================== -->
+            <section class="slide slide--orange" data-slide="14">
+                <div class="slide-inner">
+                    <div class="decl-top reveal delay-1">
+                        <span class="broadside-num">14 / 14 · PERGUNTAS</span>
+                        <span class="q-mark" aria-hidden="true">Q</span>
+                    </div>
+
+                    <div class="decl-center">
+                        <div class="rule reveal delay-1"></div>
+                        <h1 class="display reveal delay-2" data-editable>obrigado.</h1>
+                        <div class="reveal delay-3" style="display:flex; flex-wrap:wrap; gap:18px; margin-top:28px;">
+                            <span class="tag" style="font-size:16px; padding:10px 18px;">WEB: QUORUM.VITORSOTTO.COM</span>
+                            <span class="tag" style="font-size:16px; padding:10px 18px;">CÓDIGO: GITHUB.COM/VITORSOTTO/QUORUM</span>
+                            <span class="tag" style="font-size:16px; padding:10px 18px;">DESKTOP: RELEASES/TAG/V0.1.0</span>
+                        </div>
+                    </div>
+
+                    <div class="decl-foot reveal delay-4">
+                        <div class="team-grid">
+                            <div class="team-member">
+                                <span class="team-name">Vitor Sotto Rodrigues</span>
+                                <span class="team-ra">RA 858183</span>
+                            </div>
+                            <div class="team-member">
+                                <span class="team-name">Luca Kenji Bannai</span>
+                                <span class="team-ra">RA 859433</span>
+                            </div>
+                            <div class="team-member">
+                                <span class="team-name">Kaio Nicholas Da Silva Garcia</span>
+                                <span class="team-ra">RA 858180</span>
+                            </div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="broadside-num" style="color:var(--ink-on-accent);">UFSCAR · 2026/2</div>
+                            <div class="team-ra" style="margin-top:4px;">APLICAÇÕES DE IA GENERATIVA · 1004767</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Outside-stage presentation controls (nav dots, counter, 15-min presenter timer) -->
+    <nav class="deck-controls" aria-label="Navegação de slides">
+        <div class="nav-dots" id="navDots"></div>
+        <span class="nav-counter" id="navCounter">01 / 14</span>
+        <button class="timer-pill" id="timerBtn" type="button" title="Cronômetro 15:00 (tecla T)">15:00</button>
+    </nav>
+
+    <script>
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           Fixed 1920x1080 stage scaling + keyboard/touch/wheel + 15-min timer
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = Array.from(document.querySelectorAll('.slide'));
+                this.stage = document.getElementById('deckStage');
+                this.dotsContainer = document.getElementById('navDots');
+                this.counterEl = document.getElementById('navCounter');
+                this.timerBtn = document.getElementById('timerBtn');
+                this.currentSlide = 0;
+                this.wheelLocked = false;
+
+                // 15-minute presentation countdown timer
+                this.remainingSec = 15 * 60;
+                this.timerId = null;
+
+                this.buildDots();
+                this.setupStageScale();
+                this.setupKeyboardNav();
+                this.setupTouchNav();
+                this.setupWheelNav();
+                this.setupTimer();
+                this.showSlide(0);
+            }
+
+            buildDots() {
+                this.dots = this.slides.map((_, index) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'nav-dot';
+                    btn.setAttribute('aria-label', `Ir para slide ${index + 1}`);
+                    btn.addEventListener('click', () => this.showSlide(index));
+                    this.dotsContainer.appendChild(btn);
+                    return btn;
+                });
+            }
+
+            setupStageScale() {
+                const scale = () => {
+                    const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                    const x = (window.innerWidth - 1920 * factor) / 2;
+                    const y = (window.innerHeight - 1080 * factor) / 2;
+                    this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+                };
+                scale();
+                window.addEventListener('resize', scale);
+            }
+
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true') {
+                        return;
+                    }
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+                        e.preventDefault();
+                        this.next();
+                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+                        e.preventDefault();
+                        this.prev();
+                    } else if (e.key === 'Home') {
+                        e.preventDefault();
+                        this.showSlide(0);
+                    } else if (e.key === 'End') {
+                        e.preventDefault();
+                        this.showSlide(this.slides.length - 1);
+                    } else if (e.key === 't' || e.key === 'T') {
+                        this.toggleTimer();
+                    }
+                });
+            }
+
+            setupTouchNav() {
+                let startX = 0;
+                let startY = 0;
+                document.addEventListener('touchstart', (e) => {
+                    if (e.touches.length !== 1) return;
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                }, { passive: true });
+
+                document.addEventListener('touchend', (e) => {
+                    if (e.changedTouches.length !== 1) return;
+                    const dx = e.changedTouches[0].clientX - startX;
+                    const dy = e.changedTouches[0].clientY - startY;
+                    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+                        if (dx < 0) this.next();
+                        else this.prev();
+                    }
+                }, { passive: true });
+            }
+
+            setupWheelNav() {
+                document.addEventListener('wheel', (e) => {
+                    if (this.wheelLocked || Math.abs(e.deltaY) < 28) return;
+                    this.wheelLocked = true;
+                    if (e.deltaY > 0) this.next();
+                    else this.prev();
+                    setTimeout(() => { this.wheelLocked = false; }, 450);
+                }, { passive: true });
+            }
+
+            setupTimer() {
+                const render = () => {
+                    const mins = String(Math.floor(this.remainingSec / 60)).padStart(2, '0');
+                    const secs = String(this.remainingSec % 60).padStart(2, '0');
+                    this.timerBtn.textContent = `${mins}:${secs}`;
+                };
+                render();
+
+                this.toggleTimer = () => {
+                    if (this.timerId) {
+                        clearInterval(this.timerId);
+                        this.timerId = null;
+                        this.timerBtn.classList.remove('running');
+                    } else {
+                        if (this.remainingSec <= 0) this.remainingSec = 15 * 60;
+                        this.timerBtn.classList.add('running');
+                        this.timerId = setInterval(() => {
+                            if (this.remainingSec > 0) {
+                                this.remainingSec -= 1;
+                                render();
+                            } else {
+                                clearInterval(this.timerId);
+                                this.timerId = null;
+                                this.timerBtn.classList.remove('running');
+                            }
+                        }, 1000);
+                    }
+                };
+
+                this.timerBtn.addEventListener('click', () => this.toggleTimer());
+                this.timerBtn.addEventListener('dblclick', () => {
+                    if (this.timerId) {
+                        clearInterval(this.timerId);
+                        this.timerId = null;
+                        this.timerBtn.classList.remove('running');
+                    }
+                    this.remainingSec = 15 * 60;
+                    render();
+                });
+            }
+
+            next() {
+                this.showSlide(this.currentSlide + 1);
+            }
+
+            prev() {
+                this.showSlide(this.currentSlide - 1);
+            }
+
+            showSlide(index) {
+                this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+                this.slides.forEach((slide, i) => {
+                    const isCurrent = i === this.currentSlide;
+                    slide.classList.toggle('active', isCurrent);
+                    slide.classList.toggle('visible', isCurrent);
+                });
+                this.dots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === this.currentSlide);
+                });
+                const cur = String(this.currentSlide + 1).padStart(2, '0');
+                const tot = String(this.slides.length).padStart(2, '0');
+                this.counterEl.textContent = `${cur} / ${tot}`;
+            }
+        }
+
+        /* ===========================================
+           INLINE TEXT EDITOR (POST-DRAFT AFFORDANCE)
+           Hover top-left hotzone (400ms JS grace) or press E; Ctrl+S downloads HTML
+           =========================================== */
+        class InlineSlideEditor {
+            constructor() {
+                this.storageKey = 'quorum-broadside-slides-v1';
+                this.isActive = false;
+                this.editables = Array.from(document.querySelectorAll('[data-editable]'));
+                this.toggleBtn = document.getElementById('editToggle');
+                this.hotzone = document.querySelector('.edit-hotzone');
+                this.toastEl = document.getElementById('editToast');
+                this.hideTimeout = null;
+
+                this.restoreEdits();
+                this.bindControls();
+            }
+
+            showToast(message) {
+                this.toastEl.textContent = message;
+                this.toastEl.classList.add('show');
+                clearTimeout(this.toastTimer);
+                this.toastTimer = setTimeout(() => this.toastEl.classList.remove('show'), 1800);
+            }
+
+            restoreEdits() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(this.storageKey) || 'null');
+                    if (Array.isArray(saved) && saved.length === this.editables.length) {
+                        this.editables.forEach((el, i) => { el.innerHTML = saved[i]; });
+                    }
+                } catch {}
+            }
+
+            saveEdits() {
+                try {
+                    const payload = this.editables.map((el) => el.innerHTML);
+                    localStorage.setItem(this.storageKey, JSON.stringify(payload));
+                } catch {}
+            }
+
+            exportHtml() {
+                const wasActive = this.isActive;
+                if (wasActive) this.setEditMode(false);
+                const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                if (wasActive) this.setEditMode(true);
+                const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'apresentacao-quorum.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                this.showToast('HTML EXPORTADO');
+            }
+
+            setEditMode(active) {
+                this.isActive = active;
+                document.body.classList.toggle('edit-mode', active);
+                this.toggleBtn.classList.toggle('active', active);
+                this.toggleBtn.classList.toggle('show', active);
+                this.toggleBtn.textContent = active ? 'EDITANDO (E)' : 'EDITAR (E)';
+                this.editables.forEach((el) => {
+                    el.setAttribute('contenteditable', active ? 'true' : 'false');
+                });
+                this.showToast(active ? 'MODO EDIÇÃO ATIVO (CTRL+S SALVA)' : 'EDIÇÃO SALVA');
+            }
+
+            toggleEditMode() {
+                this.setEditMode(!this.isActive);
+            }
+
+            bindControls() {
+                this.editables.forEach((el) => {
+                    el.addEventListener('input', () => this.saveEdits());
+                });
+
+                this.toggleBtn.addEventListener('click', () => this.toggleEditMode());
+                this.hotzone.addEventListener('click', () => this.toggleEditMode());
+
+                this.hotzone.addEventListener('mouseenter', () => {
+                    clearTimeout(this.hideTimeout);
+                    this.toggleBtn.classList.add('show');
+                });
+                this.hotzone.addEventListener('mouseleave', () => {
+                    this.hideTimeout = setTimeout(() => {
+                        if (!this.isActive) this.toggleBtn.classList.remove('show');
+                    }, 400);
+                });
+                this.toggleBtn.addEventListener('mouseenter', () => clearTimeout(this.hideTimeout));
+                this.toggleBtn.addEventListener('mouseleave', () => {
+                    this.hideTimeout = setTimeout(() => {
+                        if (!this.isActive) this.toggleBtn.classList.remove('show');
+                    }, 400);
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if ((e.key === 'e' || e.key === 'E') && e.target?.getAttribute?.('contenteditable') !== 'true') {
+                        this.toggleEditMode();
+                    }
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                        e.preventDefault();
+                        this.saveEdits();
+                        this.exportHtml();
+                    }
+                });
+            }
+        }
+
+        const presentation = new SlidePresentation();
+        const editor = new InlineSlideEditor();
+    </script>
+</body>
+</html>
