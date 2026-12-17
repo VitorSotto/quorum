@@ -45,7 +45,8 @@
 
 ## Fase 2 — Plano de Implementação Incremental
 
-*(A ser atualizado após aprovação do plano em `docs/superpowers/plans/`.)*
+- Plano completo estruturado em [docs/superpowers/plans/2026-12-17-quorum-implementation.md](docs/superpowers/plans/2026-12-17-quorum-implementation.md) com 5 marcos e 13 tarefas em TDD, incluindo 5 casos de fronteira em *Review Focus* (fuso horário em datas `YYYY-MM-DD`, vírgula decimal brasileira em fórmulas, platôs planos em `max`/`clamp` no simulador, exclusão em cascata entre IndexedDB e SQLite, e atomicidade/validação na importação JSON).
+- Estratégia de execução aprovada pelo usuário: **Native** (execução incremental marco a marco com TDD, validação real e revisão ao final).
 
 ---
 
