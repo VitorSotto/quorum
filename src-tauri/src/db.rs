@@ -90,6 +90,8 @@ CREATE INDEX IF NOT EXISTS idx_grade_variables_subject ON grade_variables(subjec
 impl Database {
     pub fn open<P: AsRef<Path>>(path: P) -> Result<Self, String> {
         let conn = Connection::open(path).map_err(|e| format!("Failed to open SQLite DB: {e}"))?;
+        conn.execute_batch("PRAGMA journal_mode = WAL;")
+            .map_err(|e| format!("Failed to enable SQLite WAL mode: {e}"))?;
         Self::init(conn)
     }
 
@@ -100,6 +102,8 @@ impl Database {
     }
 
     fn init(conn: Connection) -> Result<Self, String> {
+        conn.execute_batch("PRAGMA busy_timeout = 5000;")
+            .map_err(|e| format!("Failed to set SQLite busy_timeout: {e}"))?;
         conn.execute_batch(SCHEMA_SQL)
             .map_err(|e| format!("Failed to initialize SQLite schema: {e}"))?;
         Ok(Self {
@@ -989,5 +993,19 @@ mod tests {
         db.import_all(exported.clone()).unwrap();
         let re_exported = db.export_all().unwrap();
         assert_eq!(re_exported.data, exported.data);
+    }
+
+    #[test]
+    fn pragmas_enable_foreign_keys_and_busy_timeout() {
+        let db = Database::open_in_memory().unwrap();
+        let conn = db.conn.lock().unwrap();
+        let fk: i64 = conn
+            .query_row("PRAGMA foreign_keys;", [], |r| r.get(0))
+            .unwrap();
+        let busy_timeout: i64 = conn
+            .query_row("PRAGMA busy_timeout;", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(fk, 1);
+        assert_eq!(busy_timeout, 5000);
     }
 }

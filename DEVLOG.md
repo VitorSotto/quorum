@@ -153,6 +153,14 @@ Uma revisão independente da branch inteira (leitura de `src/core/`, `src/reposi
 - **Auditoria de segurança e higiene (`RNF01`, `RNF02`):** `Select-String` sobre `src/` e `src-tauri/src/` confirmou **0 chamadas** a `eval()`/`new Function()` e **0 credenciais/tokens**; `.gitignore` validado ignorando `node_modules/`, `.next/`, `out/`, `src-tauri/target/`, `*.db`, `*.sqlite*`, `.env*` e auxiliares LaTeX.
 - **Documentação:** [README.md](README.md) reescrito com arquitetura, pré-requisitos, comandos reprodutíveis (Web e Desktop) e roteiro de demonstração por `RF01`–`RF12`.
 
+#### Auditoria do Executável Desktop (`quorum.exe`) e Polimentos Pós-Build
+- Auditoria estática PE (`dumpbin /dependents`) confirmou binário autocontido (`10,71 MB`) sem dependência externa de `sqlite3.dll` nem `VCRUNTIME140.dll`.
+- Auditoria ao vivo sobre `quorum.exe` via WebView2 CDP confirmou abertura direta em `http://tauri.localhost/app/`, CSP local com hashes SHA-256 automáticos, `0` erros de console/CSP/rede, `0` requisições externas, 3 fontes locais carregadas, IPC nativo contra SQLite real, alternância Claro/Escuro, `F5`/`reload` funcional e download de backup JSON gravando em `%USERPROFILE%\Downloads`.
+- **3 polimentos aplicados após auditoria:**
+  1. `src-tauri/src/db.rs`: `PRAGMA busy_timeout = 5000` (em `init`) e `PRAGMA journal_mode = WAL` (em `Database::open`), protegendo contra `SQLITE_BUSY` em múltiplas instâncias + teste unitário `pragmas_enable_foreign_keys_and_busy_timeout` (**6/6 testes Rust passaram**).
+  2. `src-tauri/tauri.conf.json`: localização PT-BR dos instaladores Windows (`wix.language: "pt-BR"`, `nsis.languages: ["PortugueseBR"]`), gerando `Quorum_0.1.0_x64_pt-BR.msi` (`4.24 MiB`) e `Quorum_0.1.0_x64-setup.exe` (`3.16 MiB`).
+  3. `src/components/app/data-actions.tsx`: toast de exportação no runtime Desktop informando explicitamente *"Backup JSON salvo na pasta Downloads."*
+
 ---
 
 ## Evidências de Testes Executados (Rastreabilidade para Seção 9 de `relatorio.tex`)
@@ -179,6 +187,7 @@ Uma revisão independente da branch inteira (leitura de `src/core/`, `src/reposi
 | T18 | RF07/RF08, RNF01 | Fórmulas com 10 níveis de parênteses aninhados vs 40 níveis, variável `__proto__` e `simulateGoal` com variável ausente | Esperado: 10 níveis aceito (`6`), 40 rejeitado (`EXPRESSION_TOO_COMPLEX`), `__proto__` rejeitado (`INVALID_VARIABLE_NAME`), variável ausente → `UNKNOWN_VARIABLE`. Observado: todos passaram em `formula.test.ts`, `validation.test.ts` e `simulator.test.ts`. | Passou |
 | T19 | RF01/RF11 | `saveSemester(..., isActive: true)` e `setActiveSemester("non-existent-id")` em ambos os adapters (IndexedDB e Rust SQLite) | Esperado: somente 1 semestre ativo atomicamente e ID inexistente preserva semestre ativo atual. Observado: passou em `indexeddb.test.ts` (6/6) e `cargo test` (5/5). | Passou |
 | T20 | RF12, RNF06 | Build completo de produção Web (`pnpm build`) + Desktop Windows (`pnpm tauri build`) | Esperado: `out/index.html`, `out/app/index.html` e instaladores Windows gerados sem erros. Observado: Static Export em `3.9s` + `quorum.exe`, `.msi` (`4.23 MiB`) e `.exe` NSIS (`3.16 MiB`) gerados com código `0`. | Passou |
+| T21 | RF10/RF11, RNF01/RNF02 | Auditoria ao vivo de `quorum.exe` (PE `dumpbin`, WebView2 CDP, IPC SQLite, CSP, download JSON em `Downloads`, `PRAGMA busy_timeout=5000` / WAL e instaladores PT-BR) | Esperado: 0 DLLs externas (`sqlite3`/`vcruntime`), 0 erros de console/CSP/rede, 0 requisições externas, download funcional e `cargo test` 6/6. Observado: tudo validado e `Quorum_0.1.0_x64_pt-BR.msi` (`4.24 MiB`) + NSIS (`3.16 MiB`) gerados com código `0`. | Passou |
 
 ---
 
@@ -200,4 +209,4 @@ Uma revisão independente da branch inteira (leitura de `src/core/`, `src/reposi
 - **Privacidade por padrão (*local-first*):** dados acadêmicos (notas, faltas, observações médicas ou pessoais) nunca saem do dispositivo do estudante; não há telemetria, rastreadores, contas ou banco remoto, eliminando riscos de vazamento em nuvem.
 - **Segurança contra execução arbitrária de código (`RNF01`):** fórmulas matemáticas digitadas pelo usuário são interpretadas exclusivamente por lexer/parser Recursive Descent próprio sobre gramática restrita, com limites anti-DoS e proteção contra chaves de protótipo (`__proto__`, `toString`), evitando vulnerabilidades de XSS/injeção associadas a `eval()` ou `new Function()`.
 - **Respeito a termos institucionais:** descartou-se propositalmente qualquer automação ou scraping de portais universitários (ex.: SIGAA), evitando violação de termos de uso, exposição de credenciais institucionais e fragilidade operacional.
-- **Responsabilidade e supervisão humana com IA Generativa:** ferramentas de IA aceleraram a escrita de código, testes e documentação, mas demonstraram necessidade estrita de verificação empírica — tanto o modelo de negócio (faltas por dia/feriados) quanto falhas sutis de UI e validação só foram sanados por revisão humana, testes automatizados (64 Vitest + 5 Rust) e execução real em navegador e build nativo. Todos os resultados reportados correspondem estritamente a execuções verificadas.
+- **Responsabilidade e supervisão humana com IA Generativa:** ferramentas de IA aceleraram a escrita de código, testes e documentação, mas demonstraram necessidade estrita de verificação empírica — tanto o modelo de negócio (faltas por dia/feriados) quanto falhas sutis de UI e validação só foram sanados por revisão humana, testes automatizados (64 Vitest + 6 Rust) e execução real em navegador e build nativo. Todos os resultados reportados correspondem estritamente a execuções verificadas.

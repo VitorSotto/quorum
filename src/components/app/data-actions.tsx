@@ -18,8 +18,13 @@ import {
 import { Button } from "@/components/ui/button";
 
 export function DataActions({ compact = false }: { compact?: boolean }) {
-  const { hasAnyData, loadDemoData, exportBackupJson, importBackupJson } =
-    useQuorum();
+  const {
+    hasAnyData,
+    runtimeTarget,
+    loadDemoData,
+    exportBackupJson,
+    importBackupJson,
+  } = useQuorum();
   const [confirmDemoOpen, setConfirmDemoOpen] = React.useState(false);
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
@@ -53,7 +58,11 @@ export function DataActions({ compact = false }: { compact?: boolean }) {
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast.success("Backup JSON exportado com sucesso.");
+      toast.success(
+        runtimeTarget === "tauri"
+          ? "Backup JSON salvo na pasta Downloads."
+          : "Backup JSON exportado com sucesso.",
+      );
     } catch (error) {
       toast.error(
         `Erro ao exportar backup: ${error instanceof Error ? error.message : String(error)}`,
