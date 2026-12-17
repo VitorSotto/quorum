@@ -35,7 +35,7 @@ export interface Subject {
   code?: string;
   workloadMode: WorkloadMode;
   totalHours: number; // > 0 (usado em modo manual ou referência)
-  hoursPerClass: number; // > 0 (padrão 2)
+  hoursPerClass: number; // > 0 (padrão 4 para 60h, 2 para 30h; customizável)
   schedule: ClassMeeting[];
   minAttendancePct: number; // 0..100
   passingGrade: number; // >= 0

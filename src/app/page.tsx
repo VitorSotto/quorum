@@ -175,11 +175,11 @@ export default function LandingPage() {
             <Card className="rounded-2xl">
               <CardHeader>
                 <CalculatorIcon className="mb-1 size-5 text-primary" aria-hidden="true" />
-                <CardTitle>Faltas por aula inteira</CardTitle>
+                <CardTitle>Faltas sob medida por disciplina</CardTitle>
                 <CardDescription>
-                  Diferencia horas-aula de encontros inteiros (ex.: 2h por aula
-                  ou 2 aulas geminadas = 4h no dia), mostrando quantas aulas
-                  inteiras ainda cabem sem reprovar.
+                  Por padrão considera 1 aula semanal (4h em 60h ou 2h em 30h —
+                  máx. 4 faltas em 16 semanas), com regra totalmente customizável
+                  para professores que fazem 2 chamadas por dia ou outro critério.
                 </CardDescription>
               </CardHeader>
             </Card>

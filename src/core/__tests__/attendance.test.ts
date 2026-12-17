@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { calculateAttendance } from "../attendance";
+import {
+  ATTENDANCE_RULE_PRESETS,
+  calculateAttendance,
+  defaultHoursPerClassForWorkload,
+  inferAttendancePreset,
+} from "../attendance";
+import { createDemoSeed } from "../seed";
 import type { Absence, Semester, Subject } from "../types";
 
 const makeAbsence = (id: string, classesMissed: number): Absence => ({
@@ -150,6 +156,176 @@ describe("calculateAttendance", () => {
       expect(res.value.remainingClasses).toBe(0);
       expect(res.value.exceededTotalHours).toBe(true);
       expect(res.value.status).toBe("reprovado");
+    }
+  });
+
+  it("evaluates 60h standard (1 class/week of 4h across 16 weeks -> exact max 4 absences)", () => {
+    const semester16w: Semester = {
+      id: "sem-16w",
+      name: "2026/2",
+      startDate: "2026-08-03",
+      endDate: "2026-11-22", // 16 exact weeks
+      holidays: [],
+      isActive: true,
+      createdAt: "2026-08-01T00:00:00.000Z",
+      updatedAt: "2026-08-01T00:00:00.000Z",
+    };
+    const sub60Standard: Subject = {
+      ...manual60h,
+      workloadMode: "calendar",
+      totalHours: 60,
+      hoursPerClass: 4,
+      schedule: [{ weekday: 2, classesCount: 1 }], // 16 Tuesdays * 1 class of 4h = 64h
+    };
+
+    const r0 = calculateAttendance(sub60Standard, [], semester16w);
+    expect(r0.ok).toBe(true);
+    if (r0.ok) {
+      expect(r0.value.effectiveTotalClasses).toBe(16);
+      expect(r0.value.effectiveTotalHours).toBe(64);
+      expect(r0.value.maxAllowedHours).toBe(16);
+      expect(r0.value.maxAllowedClasses).toBe(4);
+      expect(r0.value.remainingClasses).toBe(4);
+      expect(r0.value.status).toBe("seguro");
+    }
+
+    const r4 = calculateAttendance(sub60Standard, [makeAbsence("a4", 4)], semester16w);
+    expect(r4.ok).toBe(true);
+    if (r4.ok) {
+      expect(r4.value.attendancePct).toBe(75);
+      expect(r4.value.remainingClasses).toBe(0);
+      expect(r4.value.status).toBe("atencao");
+    }
+
+    const r5 = calculateAttendance(sub60Standard, [makeAbsence("a5", 5)], semester16w);
+    expect(r5.ok).toBe(true);
+    if (r5.ok) {
+      expect(r5.value.status).toBe("reprovado");
+    }
+  });
+
+  it("evaluates 30h standard (1 class/week of 2h across 16 weeks -> exact max 4 absences) and 30h manual exact 7.5h allowance", () => {
+    const semester16w: Semester = {
+      id: "sem-16w",
+      name: "2026/2",
+      startDate: "2026-08-03",
+      endDate: "2026-11-22", // 16 exact weeks
+      holidays: [],
+      isActive: true,
+      createdAt: "2026-08-01T00:00:00.000Z",
+      updatedAt: "2026-08-01T00:00:00.000Z",
+    };
+    const sub30Standard: Subject = {
+      ...manual60h,
+      workloadMode: "calendar",
+      totalHours: 30,
+      hoursPerClass: 2,
+      schedule: [{ weekday: 5, classesCount: 1 }], // 16 Fridays * 2h = 32h
+    };
+    const rCal = calculateAttendance(sub30Standard, [makeAbsence("a4", 4)], semester16w);
+    expect(rCal.ok).toBe(true);
+    if (rCal.ok) {
+      expect(rCal.value.effectiveTotalClasses).toBe(16);
+      expect(rCal.value.effectiveTotalHours).toBe(32);
+      expect(rCal.value.maxAllowedHours).toBe(8);
+      expect(rCal.value.maxAllowedClasses).toBe(4);
+      expect(rCal.value.attendancePct).toBe(75);
+      expect(rCal.value.status).toBe("atencao");
+    }
+
+    // 30h manual with 1.5h custom class allows exact 7.5h = 5 classes
+    const sub30Manual15: Subject = {
+      ...manual60h,
+      workloadMode: "manual",
+      totalHours: 30,
+      hoursPerClass: 1.5,
+    };
+    const rMan = calculateAttendance(sub30Manual15, [], semester16w);
+    expect(rMan.ok).toBe(true);
+    if (rMan.ok) {
+      expect(rMan.value.maxAllowedHours).toBe(7.5);
+      expect(rMan.value.maxAllowedClasses).toBe(5);
+    }
+  });
+
+  it("provides default hours per class and infers attendance rule presets cleanly", () => {
+    expect(defaultHoursPerClassForWorkload(60)).toBe(4);
+    expect(defaultHoursPerClassForWorkload(30)).toBe(2);
+    expect(ATTENDANCE_RULE_PRESETS.standard_60h.hoursPerClass).toBe(4);
+    expect(ATTENDANCE_RULE_PRESETS.standard_30h.hoursPerClass).toBe(2);
+    expect(ATTENDANCE_RULE_PRESETS.split_60h_2x2h.defaultClassesPerDay).toBe(2);
+
+    expect(
+      inferAttendancePreset({
+        workloadMode: "calendar",
+        totalHours: 60,
+        hoursPerClass: 4,
+        schedule: [{ weekday: 2, classesCount: 1 }],
+      }),
+    ).toBe("standard_60h");
+
+    expect(
+      inferAttendancePreset({
+        workloadMode: "calendar",
+        totalHours: 30,
+        hoursPerClass: 2,
+        schedule: [{ weekday: 5, classesCount: 1 }],
+      }),
+    ).toBe("standard_30h");
+
+    expect(
+      inferAttendancePreset({
+        workloadMode: "calendar",
+        totalHours: 60,
+        hoursPerClass: 2,
+        schedule: [{ weekday: 4, classesCount: 2 }],
+      }),
+    ).toBe("split_60h_2x2h");
+
+    expect(
+      inferAttendancePreset({
+        workloadMode: "calendar",
+        totalHours: 60,
+        hoursPerClass: 3,
+        schedule: [{ weekday: 1, classesCount: 1 }],
+      }),
+    ).toBe("custom");
+  });
+
+  it("demo seed showcases 60h standard (4h, max 4), 60h custom 2x2h (atencao), manual reprovado, and 30h standard (2h, max 4)", () => {
+    const seed = createDemoSeed();
+    const sem = seed.data.semesters[0];
+    const byId = new Map(seed.data.subjects.map((s) => [s.id, s]));
+    const absFor = (id: string) => seed.data.absences.filter((a) => a.subjectId === id);
+
+    const ia = calculateAttendance(byId.get("demo-sub-ia")!, absFor("demo-sub-ia"), sem);
+    expect(ia.ok).toBe(true);
+    if (ia.ok) {
+      expect(ia.value.effectiveTotalClasses).toBe(16);
+      expect(ia.value.maxAllowedClasses).toBe(4);
+      expect(ia.value.status).toBe("seguro");
+    }
+
+    const so = calculateAttendance(byId.get("demo-sub-so")!, absFor("demo-sub-so"), sem);
+    expect(so.ok).toBe(true);
+    if (so.ok) {
+      expect(so.value.status).toBe("atencao");
+    }
+
+    const calc = calculateAttendance(byId.get("demo-sub-calc")!, absFor("demo-sub-calc"), sem);
+    expect(calc.ok).toBe(true);
+    if (calc.ok) {
+      expect(calc.value.maxAllowedClasses).toBe(4);
+      expect(calc.value.status).toBe("reprovado");
+    }
+
+    const ihc = calculateAttendance(byId.get("demo-sub-ihc")!, absFor("demo-sub-ihc"), sem);
+    expect(ihc.ok).toBe(true);
+    if (ihc.ok) {
+      expect(ihc.value.effectiveTotalClasses).toBe(16);
+      expect(ihc.value.effectiveTotalHours).toBe(32);
+      expect(ihc.value.maxAllowedClasses).toBe(4);
+      expect(ihc.value.status).toBe("seguro");
     }
   });
 });

@@ -11,6 +11,111 @@ import {
 } from "./types";
 import { validateSubject } from "./validation";
 
+export type AttendanceRulePreset =
+  | "standard_60h"
+  | "standard_30h"
+  | "split_60h_2x2h"
+  | "custom";
+
+export interface AttendancePresetConfig {
+  id: Exclude<AttendanceRulePreset, "custom">;
+  label: string;
+  shortDescription: string;
+  totalHours: number;
+  hoursPerClass: number;
+  defaultClassesPerDay: number;
+}
+
+export const ATTENDANCE_RULE_PRESETS: Record<
+  Exclude<AttendanceRulePreset, "custom">,
+  AttendancePresetConfig
+> = {
+  standard_60h: {
+    id: "standard_60h",
+    label: "60h · Padrão (1 falta = 4h)",
+    shortDescription:
+      "1 aula/semana de 4h (2 blocos juntos). Em 16 semanas: máx. 4 faltas.",
+    totalHours: 60,
+    hoursPerClass: 4,
+    defaultClassesPerDay: 1,
+  },
+  standard_30h: {
+    id: "standard_30h",
+    label: "30h · Padrão (1 falta = 2h)",
+    shortDescription:
+      "1 aula/semana de 2h. Em 16 semanas: máx. 4 faltas.",
+    totalHours: 30,
+    hoursPerClass: 2,
+    defaultClassesPerDay: 1,
+  },
+  split_60h_2x2h: {
+    id: "split_60h_2x2h",
+    label: "60h · 2 chamadas/dia (1 falta = 2h)",
+    shortDescription:
+      "Professor divide o encontro de 4h em 2 chamadas de 2h cada (ou 2 dias de 2h).",
+    totalHours: 60,
+    hoursPerClass: 2,
+    defaultClassesPerDay: 2,
+  },
+};
+
+export function defaultHoursPerClassForWorkload(totalHours: number): number {
+  if (Math.abs(totalHours - 30) <= EPSILON || Math.abs(totalHours - 32) <= EPSILON) {
+    return 2;
+  }
+  return 4;
+}
+
+export function inferAttendancePreset(
+  subject: Pick<Subject, "totalHours" | "hoursPerClass" | "schedule" | "workloadMode">,
+): AttendanceRulePreset {
+  const allSingle =
+    subject.schedule.length === 0 ||
+    subject.schedule.every((m) => m.classesCount === 1);
+  const totalWeeklyClasses = subject.schedule.reduce(
+    (sum, m) => sum + m.classesCount,
+    0,
+  );
+  const totalWeeklyHours = totalWeeklyClasses * subject.hoursPerClass;
+
+  if (
+    Math.abs(subject.hoursPerClass - 4) <= EPSILON &&
+    allSingle &&
+    (subject.workloadMode === "calendar"
+      ? Math.abs(totalWeeklyHours - 4) <= EPSILON || subject.schedule.length === 0
+      : Math.abs(subject.totalHours - 60) <= EPSILON ||
+        Math.abs(subject.totalHours - 64) <= EPSILON)
+  ) {
+    return "standard_60h";
+  }
+
+  if (
+    Math.abs(subject.hoursPerClass - 2) <= EPSILON &&
+    allSingle &&
+    (subject.workloadMode === "calendar"
+      ? Math.abs(totalWeeklyHours - 2) <= EPSILON || subject.schedule.length === 0
+      : Math.abs(subject.totalHours - 30) <= EPSILON ||
+        Math.abs(subject.totalHours - 32) <= EPSILON)
+  ) {
+    return "standard_30h";
+  }
+
+  if (
+    Math.abs(subject.hoursPerClass - 2) <= EPSILON &&
+    (subject.workloadMode === "calendar"
+      ? Math.abs(totalWeeklyHours - 4) <= EPSILON &&
+        subject.schedule.some((m) => m.classesCount === 2)
+      : (Math.abs(subject.totalHours - 60) <= EPSILON ||
+          Math.abs(subject.totalHours - 64) <= EPSILON) &&
+        (subject.schedule.length === 0 ||
+          subject.schedule.some((m) => m.classesCount === 2)))
+  ) {
+    return "split_60h_2x2h";
+  }
+
+  return "custom";
+}
+
 export interface AttendanceSummary {
   effectiveTotalClasses: number;
   effectiveTotalHours: number;
@@ -74,9 +179,10 @@ export function calculateAttendance(
   );
   const totalHoursMissed = totalClassesMissed * subject.hoursPerClass;
 
-  const maxAllowedHours = Math.floor(
-    effectiveTotalHours * (1 - subject.minAttendancePct / 100) + EPSILON,
-  );
+  const maxAllowedHours =
+    Math.round(
+      effectiveTotalHours * (1 - subject.minAttendancePct / 100) * 100,
+    ) / 100;
   const maxAllowedClasses = Math.floor(
     (maxAllowedHours + EPSILON) / subject.hoursPerClass,
   );

@@ -3,6 +3,11 @@
 import * as React from "react";
 import { BookOpenIcon, CalendarCheck2Icon, SlidersHorizontalIcon } from "lucide-react";
 import { toast } from "sonner";
+import {
+  ATTENDANCE_RULE_PRESETS,
+  type AttendanceRulePreset,
+  inferAttendancePreset,
+} from "@/core/attendance";
 import { computeCalendarWorkload } from "@/core/calendar";
 import type {
   ClassMeeting,
@@ -65,7 +70,9 @@ export function SubjectDialog({
     semesterHasDates ? "calendar" : "manual",
   );
   const [totalHours, setTotalHours] = React.useState("60");
-  const [hoursPerClass, setHoursPerClass] = React.useState("2");
+  const [hoursPerClass, setHoursPerClass] = React.useState("4");
+  const [attendancePreset, setAttendancePreset] =
+    React.useState<AttendanceRulePreset>("standard_60h");
   const [minAttendancePct, setMinAttendancePct] = React.useState("75");
   const [passingGrade, setPassingGrade] = React.useState("6");
   const [gradingMode, setGradingMode] =
@@ -92,17 +99,19 @@ export function SubjectDialog({
       const nextMap: Record<number, number> = {};
       for (const m of subject.schedule) nextMap[m.weekday] = m.classesCount;
       setScheduleMap(nextMap);
+      setAttendancePreset(inferAttendancePreset(subject));
     } else {
       setName("");
       setCode("");
       setWorkloadMode(semesterHasDates ? "calendar" : "manual");
       setTotalHours("60");
-      setHoursPerClass("2");
+      setHoursPerClass("4");
+      setAttendancePreset("standard_60h");
       setMinAttendancePct("75");
       setPassingGrade("6");
       setGradingMode("guided_weighted");
       setFormula("");
-      setScheduleMap(semesterHasDates ? { 1: 1, 3: 1 } : {});
+      setScheduleMap(semesterHasDates ? { 1: 1 } : {});
     }
     setErrorMsg(null);
   }, [open, subject, semesterHasDates]);
@@ -139,23 +148,111 @@ export function SubjectDialog({
     );
   }, [semester, scheduleList, hoursPerClass]);
 
+  const liveAttendanceSummary = React.useMemo(() => {
+    const hpc = Number(hoursPerClass);
+    const minPct = Number(minAttendancePct);
+    if (!Number.isFinite(hpc) || hpc <= 0 || !Number.isFinite(minPct) || minPct < 0 || minPct > 100) {
+      return null;
+    }
+    const effectiveHours =
+      workloadMode === "calendar"
+        ? (calendarPreview?.totalHours ?? 0)
+        : Number(totalHours);
+    const effectiveClasses =
+      workloadMode === "calendar"
+        ? (calendarPreview?.totalClasses ?? 0)
+        : Math.floor((effectiveHours + 1e-9) / hpc);
+    if (!Number.isFinite(effectiveHours) || effectiveHours <= 0 || effectiveClasses <= 0) {
+      return null;
+    }
+    const maxAllowedHours =
+      Math.round(effectiveHours * (1 - minPct / 100) * 100) / 100;
+    const maxAllowedClasses = Math.floor((maxAllowedHours + 1e-9) / hpc);
+    return {
+      effectiveHours,
+      effectiveClasses,
+      maxAllowedHours,
+      maxAllowedClasses,
+    };
+  }, [workloadMode, calendarPreview, totalHours, hoursPerClass, minAttendancePct]);
+
+  const applyAttendancePreset = (preset: AttendanceRulePreset) => {
+    setAttendancePreset(preset);
+    if (preset === "custom") return;
+
+    const cfg = ATTENDANCE_RULE_PRESETS[preset];
+    setTotalHours(String(cfg.totalHours));
+    setHoursPerClass(String(cfg.hoursPerClass));
+
+    setScheduleMap((prev) => {
+      const activeDays = Object.keys(prev)
+        .map(Number)
+        .filter((d) => prev[d] > 0)
+        .sort((a, b) => a - b);
+
+      if (preset === "standard_60h" || preset === "standard_30h") {
+        // Por padrão, 1 aula por semana (4h para 60h ou 2h para 30h)
+        const primaryDay = activeDays[0] ?? 1;
+        return semesterHasDates || activeDays.length > 0
+          ? { [primaryDay]: 1 }
+          : {};
+      }
+
+      // split_60h_2x2h: 2 chamadas de 2h no mesmo dia (ou mantém 2 dias de 1 aula)
+      if (activeDays.length === 2 && prev[activeDays[0]] === 1 && prev[activeDays[1]] === 1) {
+        return prev;
+      }
+      const primaryDay = activeDays[0] ?? 1;
+      return semesterHasDates || activeDays.length > 0
+        ? { [primaryDay]: 2 }
+        : {};
+    });
+  };
+
   const toggleDay = (day: Weekday) => {
+    const defaultCount =
+      attendancePreset === "split_60h_2x2h" ? 2 : 1;
     setScheduleMap((prev) => {
       const next = { ...prev };
       if (next[day]) {
         delete next[day];
       } else {
-        next[day] = 1;
+        next[day] = defaultCount;
       }
+      const nextSchedule = Object.entries(next)
+        .filter(([, c]) => c > 0)
+        .map(([d, c]) => ({ weekday: Number(d) as Weekday, classesCount: c }));
+      setAttendancePreset(
+        inferAttendancePreset({
+          workloadMode,
+          totalHours: Number(totalHours) || 60,
+          hoursPerClass: Number(hoursPerClass) || 4,
+          schedule: nextSchedule,
+        }),
+      );
       return next;
     });
   };
 
   const setDayCount = (day: Weekday, count: number) => {
-    setScheduleMap((prev) => ({
-      ...prev,
-      [day]: Math.max(1, Math.min(8, count)),
-    }));
+    setScheduleMap((prev) => {
+      const next = {
+        ...prev,
+        [day]: Math.max(1, Math.min(8, count)),
+      };
+      const nextSchedule = Object.entries(next)
+        .filter(([, c]) => c > 0)
+        .map(([d, c]) => ({ weekday: Number(d) as Weekday, classesCount: c }));
+      setAttendancePreset(
+        inferAttendancePreset({
+          workloadMode,
+          totalHours: Number(totalHours) || 60,
+          hoursPerClass: Number(hoursPerClass) || 4,
+          schedule: nextSchedule,
+        }),
+      );
+      return next;
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -288,6 +385,63 @@ export function SubjectDialog({
               ) : null}
             </Field>
 
+            <Field>
+              <FieldLabel>Contagem de faltas (critério do professor)</FieldLabel>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {(
+                  [
+                    {
+                      id: "standard_60h" as const,
+                      title: "60h · Padrão (1 aula = 4h)",
+                      sub: "1 falta/sem · 16 sem = máx. 4 faltas",
+                    },
+                    {
+                      id: "standard_30h" as const,
+                      title: "30h · Padrão (1 aula = 2h)",
+                      sub: "1 falta/sem · 16 sem = máx. 4 faltas",
+                    },
+                    {
+                      id: "split_60h_2x2h" as const,
+                      title: "60h · 2 chamadas/dia (2h)",
+                      sub: "Professor cobra 2 faltas de 2h no dia",
+                    },
+                    {
+                      id: "custom" as const,
+                      title: "Personalizado",
+                      sub: "Defina horas/aula e aulas/dia livres",
+                    },
+                  ] as const
+                ).map((opt) => {
+                  const selected = attendancePreset === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => applyAttendancePreset(opt.id)}
+                      aria-pressed={selected}
+                      className={`flex cursor-pointer flex-col items-start rounded-xl border px-3 py-2 text-left transition-colors ${
+                        selected
+                          ? "border-primary bg-accent/70 text-foreground"
+                          : "border-border bg-muted/20 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                      }`}
+                    >
+                      <span className="text-xs font-semibold text-foreground">
+                        {opt.title}
+                      </span>
+                      <span className="text-[11px] text-muted-foreground">
+                        {opt.sub}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <FieldDescription>
+                {attendancePreset === "custom"
+                  ? "Modo personalizado: ajuste abaixo a duração de cada aula/falta (h) e quantas chamadas ocorrem por dia."
+                  : ATTENDANCE_RULE_PRESETS[attendancePreset].shortDescription}
+              </FieldDescription>
+            </Field>
+
             <div
               className={`grid grid-cols-2 gap-3 ${
                 workloadMode === "manual" ? "sm:grid-cols-4" : "sm:grid-cols-3"
@@ -302,7 +456,18 @@ export function SubjectDialog({
                     min="1"
                     step="1"
                     value={totalHours}
-                    onChange={(e) => setTotalHours(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setTotalHours(val);
+                      setAttendancePreset(
+                        inferAttendancePreset({
+                          workloadMode,
+                          totalHours: Number(val) || 0,
+                          hoursPerClass: Number(hoursPerClass) || 4,
+                          schedule: scheduleList,
+                        }),
+                      );
+                    }}
                     className="font-mono"
                     required
                   />
@@ -310,14 +475,25 @@ export function SubjectDialog({
               ) : null}
 
               <Field>
-                <FieldLabel htmlFor="sub-hpc">Horas / aula</FieldLabel>
+                <FieldLabel htmlFor="sub-hpc">Horas / aula (falta)</FieldLabel>
                 <Input
                   id="sub-hpc"
                   type="number"
                   min="0.5"
                   step="0.5"
                   value={hoursPerClass}
-                  onChange={(e) => setHoursPerClass(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setHoursPerClass(val);
+                    setAttendancePreset(
+                      inferAttendancePreset({
+                        workloadMode,
+                        totalHours: Number(totalHours) || 60,
+                        hoursPerClass: Number(val) || 0,
+                        schedule: scheduleList,
+                      }),
+                    );
+                  }}
                   className="font-mono"
                   required
                 />
@@ -411,16 +587,21 @@ export function SubjectDialog({
                 })}
               </div>
 
-              {workloadMode === "calendar" && calendarPreview ? (
+              {liveAttendanceSummary ? (
                 <div className="flex flex-wrap items-center gap-2 rounded-xl border border-status-safe-border bg-status-safe-surface px-3 py-2 text-xs text-status-safe">
                   <span className="font-semibold">
-                    Total calculado: {plural(calendarPreview.totalClasses, "aula", "aulas")} (
-                    {calendarPreview.totalHours}h) em{" "}
-                    {plural(calendarPreview.scheduledDaysCount, "dia letivo", "dias letivos")}
+                    {workloadMode === "calendar" && calendarPreview
+                      ? `Total calculado: ${plural(liveAttendanceSummary.effectiveClasses, "aula", "aulas")} (${liveAttendanceSummary.effectiveHours}h) em ${plural(calendarPreview.scheduledDaysCount, "dia letivo", "dias letivos")}`
+                      : `Total manual: ${plural(liveAttendanceSummary.effectiveClasses, "aula", "aulas")} (${liveAttendanceSummary.effectiveHours}h)`}
                   </span>
                   <Badge variant="outline" className="font-mono text-[11px]">
-                    {plural(calendarPreview.skippedHolidayDates.length, "feriado descontado", "feriados descontados")}
+                    Máx. {plural(liveAttendanceSummary.maxAllowedClasses, "falta", "faltas")} ({liveAttendanceSummary.maxAllowedHours}h)
                   </Badge>
+                  {workloadMode === "calendar" && calendarPreview ? (
+                    <Badge variant="outline" className="font-mono text-[11px]">
+                      {plural(calendarPreview.skippedHolidayDates.length, "feriado descontado", "feriados descontados")}
+                    </Badge>
+                  ) : null}
                 </div>
               ) : null}
             </Field>

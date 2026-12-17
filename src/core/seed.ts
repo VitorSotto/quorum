@@ -4,7 +4,7 @@ import type { BackupPayloadV1, Holiday } from "./types";
 const SEED_TIMESTAMP = "2026-08-03T12:00:00.000Z";
 
 export function createDemoSeed(): BackupPayloadV1 {
-  const startDate = "2026-08-03";
+  const startDate = "2026-08-10";
   const endDate = "2026-12-05";
 
   const holidays: Holiday[] = [
@@ -34,7 +34,8 @@ export function createDemoSeed(): BackupPayloadV1 {
         },
       ],
       subjects: [
-        // 1. Modo Fórmula Livre + Calendário -> status SEGURO + simulador ALCANÇÁVEL (SUB pendente)
+        // 1. 60h Padrão (1 aula/semana = 4h, Terça -> 16 semanas letivas = 64h -> máx. 4 faltas)
+        // Modo Fórmula Livre + Calendário -> status SEGURO + simulador ALCANÇÁVEL (SUB pendente)
         {
           id: "demo-sub-ia",
           semesterId: "demo-sem-2026-2",
@@ -42,10 +43,9 @@ export function createDemoSeed(): BackupPayloadV1 {
           code: "1004767",
           workloadMode: "calendar",
           totalHours: 64,
-          hoursPerClass: 2,
+          hoursPerClass: 4,
           schedule: [
-            { weekday: 1, classesCount: 1 }, // Seg 2h
-            { weekday: 3, classesCount: 1 }, // Qua 2h
+            { weekday: 2, classesCount: 1 }, // Ter 4h (padrão 1 aula/semana)
           ],
           minAttendancePct: 75,
           passingGrade: 6.0,
@@ -54,17 +54,18 @@ export function createDemoSeed(): BackupPayloadV1 {
           createdAt: SEED_TIMESTAMP,
           updatedAt: SEED_TIMESTAMP,
         },
-        // 2. Modo Guiado Ponderado + Calendário -> status ATENÇÃO (margem baixa) + simulador ALCANÇÁVEL
+        // 2. 60h Customizado (professor divide em 2 chamadas de 2h/dia, Quinta -> 17 quintas * 2 = 34 chamadas / 68h -> máx. 8 chamadas)
+        // Modo Guiado Ponderado + Calendário -> status ATENÇÃO (margem baixa) + simulador ALCANÇÁVEL
         {
           id: "demo-sub-so",
           semesterId: "demo-sem-2026-2",
           name: "Sistemas Operacionais",
           code: "1001204",
           workloadMode: "calendar",
-          totalHours: 60,
+          totalHours: 68,
           hoursPerClass: 2,
           schedule: [
-            { weekday: 2, classesCount: 2 }, // Ter 4h (2 aulas geminadas)
+            { weekday: 4, classesCount: 2 }, // Qui 4h (2 chamadas de 2h — customizado)
           ],
           minAttendancePct: 75,
           passingGrade: 6.0,
@@ -72,17 +73,17 @@ export function createDemoSeed(): BackupPayloadV1 {
           createdAt: SEED_TIMESTAMP,
           updatedAt: SEED_TIMESTAMP,
         },
-        // 3. Modo Guiado Aritmético + Manual (60h, 2h/aula) -> status REPROVADO por falta (8 aulas = 16h > 15h)
+        // 3. 60h/16 semanas Padrão (Manual 64h, 4h/aula -> 16 aulas, máx. 4 faltas) -> status REPROVADO por falta (5 faltas = 20h > 16h)
         {
           id: "demo-sub-calc",
           semesterId: "demo-sem-2026-2",
           name: "Cálculo Numérico",
           code: "0802105",
           workloadMode: "manual",
-          totalHours: 60,
-          hoursPerClass: 2,
+          totalHours: 64,
+          hoursPerClass: 4,
           schedule: [
-            { weekday: 4, classesCount: 2 }, // Qui 4h
+            { weekday: 3, classesCount: 1 }, // Qua 4h (padrão 1 aula/semana)
           ],
           minAttendancePct: 75,
           passingGrade: 6.0,
@@ -90,17 +91,18 @@ export function createDemoSeed(): BackupPayloadV1 {
           createdAt: SEED_TIMESTAMP,
           updatedAt: SEED_TIMESTAMP,
         },
-        // 4. Modo Fórmula Livre com clamp + Calendário -> status SEGURO + já aprovado
+        // 4. 30h Padrão (1 aula/semana = 2h, Sexta -> 16 semanas letivas descontando 20/11 = 32h -> máx. 4 faltas)
+        // Modo Fórmula Livre com clamp + Calendário -> status SEGURO + já aprovado
         {
           id: "demo-sub-ihc",
           semesterId: "demo-sem-2026-2",
           name: "Interação Humano-Computador",
           code: "1001510",
           workloadMode: "calendar",
-          totalHours: 60,
+          totalHours: 32,
           hoursPerClass: 2,
           schedule: [
-            { weekday: 5, classesCount: 2 }, // Sex 4h
+            { weekday: 5, classesCount: 1 }, // Sex 2h (30h padrão, 1 aula/semana)
           ],
           minAttendancePct: 75,
           passingGrade: 6.0,
@@ -111,70 +113,85 @@ export function createDemoSeed(): BackupPayloadV1 {
         },
       ],
       absences: [
-        // IA Generativa: 1 falta de 1 aula (2h) -> seguro
+        // IA Generativa (16 aulas de 4h, máx. 4 faltas): 1 falta (4h) -> seguro (restam 3)
         {
           id: "demo-abs-1",
           subjectId: "demo-sub-ia",
-          date: "2026-08-19",
+          date: "2026-08-18",
           classesMissed: 1,
           note: "Consulta odontológica",
-          createdAt: "2026-08-19T18:00:00.000Z",
+          createdAt: "2026-08-18T18:00:00.000Z",
         },
-        // Sistemas Operacionais: ~17 terças * 2 = 34 aulas (68h) -> 25% = 17h -> 8 aulas max.
-        // 3 dias perdidos (6 aulas = 12h) -> 2 aulas (1 dia) restantes -> atencao
+        // Sistemas Operacionais (17 quintas * 2 chamadas de 2h = 34 aulas / 68h -> máx. 8 chamadas):
+        // 7 chamadas perdidas (3 dias inteiros + 1 meio-período = 14h) -> resta 1 chamada -> atencao
         {
           id: "demo-abs-2",
           subjectId: "demo-sub-so",
-          date: "2026-08-18",
+          date: "2026-08-20",
           classesMissed: 2,
           note: "Gripe forte (dia inteiro)",
-          createdAt: "2026-08-18T18:00:00.000Z",
+          createdAt: "2026-08-20T18:00:00.000Z",
         },
         {
           id: "demo-abs-3",
           subjectId: "demo-sub-so",
-          date: "2026-09-15",
+          date: "2026-09-17",
           classesMissed: 2,
           note: "Participação em evento acadêmico",
-          createdAt: "2026-09-15T18:00:00.000Z",
+          createdAt: "2026-09-17T18:00:00.000Z",
         },
         {
           id: "demo-abs-4",
           subjectId: "demo-sub-so",
-          date: "2026-10-20",
+          date: "2026-10-15",
           classesMissed: 2,
           note: "Imprevisto pessoal",
-          createdAt: "2026-10-20T18:00:00.000Z",
+          createdAt: "2026-10-15T18:00:00.000Z",
         },
-        // Cálculo Numérico (manual 60h, 2h/aula -> 15h = 7 aulas max): 4 dias de 2 aulas = 8 aulas (16h) -> reprovado
+        {
+          id: "demo-abs-4b",
+          subjectId: "demo-sub-so",
+          date: "2026-10-29",
+          classesMissed: 1,
+          note: "Saiu no intervalo (1 chamada de 2h)",
+          createdAt: "2026-10-29T18:00:00.000Z",
+        },
+        // Cálculo Numérico (manual 64h, 4h/aula -> 16 aulas, máx. 4 faltas): 5 faltas = 20h -> reprovado
         {
           id: "demo-abs-5",
           subjectId: "demo-sub-calc",
-          date: "2026-08-13",
-          classesMissed: 2,
-          createdAt: "2026-08-13T18:00:00.000Z",
+          date: "2026-08-12",
+          classesMissed: 1,
+          createdAt: "2026-08-12T18:00:00.000Z",
         },
         {
           id: "demo-abs-6",
           subjectId: "demo-sub-calc",
-          date: "2026-08-27",
-          classesMissed: 2,
-          createdAt: "2026-08-27T18:00:00.000Z",
+          date: "2026-08-26",
+          classesMissed: 1,
+          createdAt: "2026-08-26T18:00:00.000Z",
         },
         {
           id: "demo-abs-7",
           subjectId: "demo-sub-calc",
-          date: "2026-09-17",
-          classesMissed: 2,
-          createdAt: "2026-09-17T18:00:00.000Z",
+          date: "2026-09-16",
+          classesMissed: 1,
+          createdAt: "2026-09-16T18:00:00.000Z",
         },
         {
           id: "demo-abs-8",
           subjectId: "demo-sub-calc",
-          date: "2026-10-08",
-          classesMissed: 2,
-          note: "Excedeu limite de 75%",
-          createdAt: "2026-10-08T18:00:00.000Z",
+          date: "2026-10-07",
+          classesMissed: 1,
+          createdAt: "2026-10-07T18:00:00.000Z",
+        },
+        {
+          id: "demo-abs-9",
+          subjectId: "demo-sub-calc",
+          date: "2026-10-21",
+          classesMissed: 1,
+          note: "Excedeu limite de 4 faltas (75%)",
+          createdAt: "2026-10-21T18:00:00.000Z",
         },
       ],
       gradeVariables: [
