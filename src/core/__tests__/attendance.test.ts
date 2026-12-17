@@ -292,11 +292,17 @@ describe("calculateAttendance", () => {
     ).toBe("custom");
   });
 
-  it("demo seed showcases 60h standard (4h, max 4), 60h custom 2x2h (atencao), manual reprovado, and 30h standard (2h, max 4)", () => {
+  it("demo seed configures every subject with 4h/class and 1 class/week while covering all statuses", () => {
     const seed = createDemoSeed();
     const sem = seed.data.semesters[0];
     const byId = new Map(seed.data.subjects.map((s) => [s.id, s]));
     const absFor = (id: string) => seed.data.absences.filter((a) => a.subjectId === id);
+
+    for (const sub of seed.data.subjects) {
+      expect(sub.hoursPerClass).toBe(4);
+      expect(sub.schedule).toHaveLength(1);
+      expect(sub.schedule[0].classesCount).toBe(1);
+    }
 
     const ia = calculateAttendance(byId.get("demo-sub-ia")!, absFor("demo-sub-ia"), sem);
     expect(ia.ok).toBe(true);
@@ -309,6 +315,8 @@ describe("calculateAttendance", () => {
     const so = calculateAttendance(byId.get("demo-sub-so")!, absFor("demo-sub-so"), sem);
     expect(so.ok).toBe(true);
     if (so.ok) {
+      expect(so.value.maxAllowedClasses).toBe(4);
+      expect(so.value.remainingClasses).toBe(1);
       expect(so.value.status).toBe("atencao");
     }
 
@@ -323,7 +331,7 @@ describe("calculateAttendance", () => {
     expect(ihc.ok).toBe(true);
     if (ihc.ok) {
       expect(ihc.value.effectiveTotalClasses).toBe(16);
-      expect(ihc.value.effectiveTotalHours).toBe(32);
+      expect(ihc.value.effectiveTotalHours).toBe(64);
       expect(ihc.value.maxAllowedClasses).toBe(4);
       expect(ihc.value.status).toBe("seguro");
     }

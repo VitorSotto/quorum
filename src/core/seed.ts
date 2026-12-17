@@ -54,8 +54,8 @@ export function createDemoSeed(): BackupPayloadV1 {
           createdAt: SEED_TIMESTAMP,
           updatedAt: SEED_TIMESTAMP,
         },
-        // 2. 60h Customizado (professor divide em 2 chamadas de 2h/dia, Quinta -> 17 quintas * 2 = 34 chamadas / 68h -> máx. 8 chamadas)
-        // Modo Guiado Ponderado + Calendário -> status ATENÇÃO (margem baixa) + simulador ALCANÇÁVEL
+        // 2. 60h Padrão (1 aula/semana = 4h, Quinta -> 17 quintas = 68h -> máx. 4 faltas)
+        // Modo Guiado Ponderado + Calendário -> status ATENÇÃO (3 faltas = 12h, resta 1) + simulador ALCANÇÁVEL
         {
           id: "demo-sub-so",
           semesterId: "demo-sem-2026-2",
@@ -63,9 +63,9 @@ export function createDemoSeed(): BackupPayloadV1 {
           code: "1001204",
           workloadMode: "calendar",
           totalHours: 68,
-          hoursPerClass: 2,
+          hoursPerClass: 4,
           schedule: [
-            { weekday: 4, classesCount: 2 }, // Qui 4h (2 chamadas de 2h — customizado)
+            { weekday: 4, classesCount: 1 }, // Qui 4h (padrão 1 aula/semana)
           ],
           minAttendancePct: 75,
           passingGrade: 6.0,
@@ -91,7 +91,7 @@ export function createDemoSeed(): BackupPayloadV1 {
           createdAt: SEED_TIMESTAMP,
           updatedAt: SEED_TIMESTAMP,
         },
-        // 4. 30h Padrão (1 aula/semana = 2h, Sexta -> 16 semanas letivas descontando 20/11 = 32h -> máx. 4 faltas)
+        // 4. 60h Padrão (1 aula/semana = 4h, Sexta -> 16 semanas letivas descontando 20/11 = 64h -> máx. 4 faltas)
         // Modo Fórmula Livre com clamp + Calendário -> status SEGURO + já aprovado
         {
           id: "demo-sub-ihc",
@@ -99,10 +99,10 @@ export function createDemoSeed(): BackupPayloadV1 {
           name: "Interação Humano-Computador",
           code: "1001510",
           workloadMode: "calendar",
-          totalHours: 32,
-          hoursPerClass: 2,
+          totalHours: 64,
+          hoursPerClass: 4,
           schedule: [
-            { weekday: 5, classesCount: 1 }, // Sex 2h (30h padrão, 1 aula/semana)
+            { weekday: 5, classesCount: 1 }, // Sex 4h (padrão 1 aula/semana)
           ],
           minAttendancePct: 75,
           passingGrade: 6.0,
@@ -122,21 +122,21 @@ export function createDemoSeed(): BackupPayloadV1 {
           note: "Consulta odontológica",
           createdAt: "2026-08-18T18:00:00.000Z",
         },
-        // Sistemas Operacionais (17 quintas * 2 chamadas de 2h = 34 aulas / 68h -> máx. 8 chamadas):
-        // 7 chamadas perdidas (3 dias inteiros + 1 meio-período = 14h) -> resta 1 chamada -> atencao
+        // Sistemas Operacionais (17 quintas * 1 aula de 4h = 68h -> máx. 4 faltas):
+        // 3 faltas perdidas (12h) -> resta 1 falta -> atencao
         {
           id: "demo-abs-2",
           subjectId: "demo-sub-so",
           date: "2026-08-20",
-          classesMissed: 2,
-          note: "Gripe forte (dia inteiro)",
+          classesMissed: 1,
+          note: "Gripe forte",
           createdAt: "2026-08-20T18:00:00.000Z",
         },
         {
           id: "demo-abs-3",
           subjectId: "demo-sub-so",
           date: "2026-09-17",
-          classesMissed: 2,
+          classesMissed: 1,
           note: "Participação em evento acadêmico",
           createdAt: "2026-09-17T18:00:00.000Z",
         },
@@ -144,17 +144,9 @@ export function createDemoSeed(): BackupPayloadV1 {
           id: "demo-abs-4",
           subjectId: "demo-sub-so",
           date: "2026-10-15",
-          classesMissed: 2,
+          classesMissed: 1,
           note: "Imprevisto pessoal",
           createdAt: "2026-10-15T18:00:00.000Z",
-        },
-        {
-          id: "demo-abs-4b",
-          subjectId: "demo-sub-so",
-          date: "2026-10-29",
-          classesMissed: 1,
-          note: "Saiu no intervalo (1 chamada de 2h)",
-          createdAt: "2026-10-29T18:00:00.000Z",
         },
         // Cálculo Numérico (manual 64h, 4h/aula -> 16 aulas, máx. 4 faltas): 5 faltas = 20h -> reprovado
         {
