@@ -34,6 +34,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
@@ -60,11 +68,19 @@ export function AbsencePanel({
   const { saveAbsence, deleteAbsence } = useQuorum();
   const attendance = calculateAttendance(subject, absences, semester);
 
-  const [editingId, setEditingId] = React.useState<string | null>(null);
   const [date, setDate] = React.useState(todayIsoLocal());
   const [classesMissed, setClassesMissed] = React.useState("1");
   const [note, setNote] = React.useState("");
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+
+  const [editingAbsence, setEditingAbsence] = React.useState<Absence | null>(
+    null,
+  );
+  const [editDate, setEditDate] = React.useState("");
+  const [editClassesMissed, setEditClassesMissed] = React.useState("1");
+  const [editNote, setEditNote] = React.useState("");
+  const [editErrorMsg, setEditErrorMsg] = React.useState<string | null>(null);
+  const [editSubmitting, setEditSubmitting] = React.useState(false);
 
   const inspection = React.useMemo(() => {
     if (!isValidIsoDate(date)) return null;
@@ -75,9 +91,18 @@ export function AbsencePanel({
     }
   }, [date, semester, subject]);
 
+  const editInspection = React.useMemo(() => {
+    if (!editingAbsence || !isValidIsoDate(editDate)) return null;
+    try {
+      return inspectAbsenceDate(editDate, semester, subject);
+    } catch {
+      return null;
+    }
+  }, [editingAbsence, editDate, semester, subject]);
+
   const handleDateChange = (nextDate: string) => {
     setDate(nextDate);
-    if (!editingId && isValidIsoDate(nextDate)) {
+    if (isValidIsoDate(nextDate)) {
       const info = inspectAbsenceDate(nextDate, semester, subject);
       setClassesMissed(String(info.suggestedClasses));
     }
@@ -89,7 +114,6 @@ export function AbsencePanel({
   subjectRef.current = subject;
 
   const resetForm = React.useCallback(() => {
-    setEditingId(null);
     const today = todayIsoLocal();
     setDate(today);
     const info = inspectAbsenceDate(today, semesterRef.current, subjectRef.current);
@@ -100,22 +124,20 @@ export function AbsencePanel({
 
   React.useEffect(() => {
     resetForm();
+    setEditingAbsence(null);
   }, [subject.id, resetForm]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
-    const existing = editingId
-      ? absences.find((a) => a.id === editingId)
-      : undefined;
 
     const payload: Absence = {
-      id: editingId ?? createId("abs"),
+      id: createId("abs"),
       subjectId: subject.id,
       date,
       classesMissed: Number(classesMissed),
       note: note.trim() || undefined,
-      createdAt: existing?.createdAt ?? new Date().toISOString(),
+      createdAt: new Date().toISOString(),
     };
 
     const res = await saveAbsence(payload);
@@ -124,24 +146,50 @@ export function AbsencePanel({
       return;
     }
     toast.success(
-      editingId
-        ? "Registro de falta atualizado."
-        : `Falta registrada (${plural(payload.classesMissed, "aula", "aulas")} · ${payload.classesMissed * subject.hoursPerClass}h).`,
+      `Falta registrada (${plural(payload.classesMissed, "aula", "aulas")} · ${payload.classesMissed * subject.hoursPerClass}h).`,
     );
     resetForm();
   };
 
-  const handleEdit = (abs: Absence) => {
-    setEditingId(abs.id);
-    setDate(abs.date);
-    setClassesMissed(String(abs.classesMissed));
-    setNote(abs.note ?? "");
-    setErrorMsg(null);
+  const handleOpenEdit = (abs: Absence) => {
+    setEditingAbsence(abs);
+    setEditDate(abs.date);
+    setEditClassesMissed(String(abs.classesMissed));
+    setEditNote(abs.note ?? "");
+    setEditErrorMsg(null);
+  };
+
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingAbsence) return;
+    setEditErrorMsg(null);
+
+    const payload: Absence = {
+      id: editingAbsence.id,
+      subjectId: subject.id,
+      date: editDate,
+      classesMissed: Number(editClassesMissed),
+      note: editNote.trim() || undefined,
+      createdAt: editingAbsence.createdAt,
+    };
+
+    setEditSubmitting(true);
+    try {
+      const res = await saveAbsence(payload);
+      if (!res.ok) {
+        setEditErrorMsg(res.error.message);
+        return;
+      }
+      toast.success("Registro de falta atualizado.");
+      setEditingAbsence(null);
+    } finally {
+      setEditSubmitting(false);
+    }
   };
 
   const handleDelete = async (id: string) => {
     await deleteAbsence(id);
-    if (editingId === id) resetForm();
+    if (editingAbsence?.id === id) setEditingAbsence(null);
     toast.success("Falta removida.");
   };
 
@@ -240,7 +288,7 @@ export function AbsencePanel({
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <CalendarPlusIcon className="size-4 text-primary" aria-hidden="true" />
-            {editingId ? "Editar falta" : "Registrar falta"}
+            Registrar falta
           </CardTitle>
           <CardDescription>
             Cada aula nesta disciplina vale {subject.hoursPerClass}h. Ao escolher
@@ -327,17 +375,8 @@ export function AbsencePanel({
                   />
                 </Field>
                 <div className="flex items-center gap-2">
-                  {editingId ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={resetForm}
-                    >
-                      Cancelar
-                    </Button>
-                  ) : null}
                   <Button type="submit" className="cursor-pointer">
-                    {editingId ? "Salvar" : "Lançar falta"}
+                    Lançar falta
                   </Button>
                 </div>
               </div>
@@ -385,7 +424,7 @@ export function AbsencePanel({
                             type="button"
                             variant="ghost"
                             size="icon-sm"
-                            onClick={() => handleEdit(abs)}
+                            onClick={() => handleOpenEdit(abs)}
                             aria-label={`Editar falta de ${abs.date}`}
                             className="cursor-pointer"
                           >
@@ -411,6 +450,128 @@ export function AbsencePanel({
           )}
         </CardContent>
       </Card>
+
+      <Dialog
+        open={Boolean(editingAbsence)}
+        onOpenChange={(open) => {
+          if (!open) setEditingAbsence(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <form onSubmit={handleEditSubmit} className="flex flex-col gap-4">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <PencilIcon className="size-4 text-primary" aria-hidden="true" />
+                Editar falta
+              </DialogTitle>
+              <DialogDescription>
+                Altere a data, quantidade de aulas ({subject.hoursPerClass}h/aula)
+                ou observação deste registro.
+              </DialogDescription>
+            </DialogHeader>
+
+            {editErrorMsg ? (
+              <Alert variant="destructive">
+                <AlertDescription>{editErrorMsg}</AlertDescription>
+              </Alert>
+            ) : null}
+
+            {editInspection?.isHoliday ? (
+              <Alert className="border-status-warn-border bg-status-warn-surface text-status-warn">
+                <AlertTriangleIcon className="size-4" aria-hidden="true" />
+                <AlertDescription className="text-status-warn">
+                  Aviso: {formatIsoDateBr(editDate)} está marcado como feriado (
+                  <strong>{editInspection.holidayName}</strong>).
+                </AlertDescription>
+              </Alert>
+            ) : null}
+
+            {editInspection?.isOutsideSemester ? (
+              <Alert className="border-status-warn-border bg-status-warn-surface text-status-warn">
+                <AlertTriangleIcon className="size-4" aria-hidden="true" />
+                <AlertDescription className="text-status-warn">
+                  Aviso: {formatIsoDateBr(editDate)} está fora do período do
+                  semestre ({formatIsoDateBr(semester.startDate)} →{" "}
+                  {formatIsoDateBr(semester.endDate)}).
+                </AlertDescription>
+              </Alert>
+            ) : null}
+
+            {editInspection &&
+            !editInspection.isHoliday &&
+            !editInspection.isScheduledDay &&
+            subject.schedule.length > 0 ? (
+              <Alert className="border-status-warn-border bg-status-warn-surface text-status-warn">
+                <AlertTriangleIcon className="size-4" aria-hidden="true" />
+                <AlertDescription className="text-status-warn">
+                  Aviso: {formatIsoDateBr(editDate)} (
+                  {WEEKDAY_SHORT[getWeekday(editDate)]}) não está na grade
+                  semanal desta disciplina.
+                </AlertDescription>
+              </Alert>
+            ) : null}
+
+            <FieldGroup>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Field>
+                  <FieldLabel htmlFor="edit-abs-date">Data</FieldLabel>
+                  <Input
+                    id="edit-abs-date"
+                    type="date"
+                    value={editDate}
+                    onChange={(e) => setEditDate(e.target.value)}
+                    required
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="edit-abs-qty">
+                    Aulas ({Number(editClassesMissed || 0) * subject.hoursPerClass}h)
+                  </FieldLabel>
+                  <Input
+                    id="edit-abs-qty"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={editClassesMissed}
+                    onChange={(e) => setEditClassesMissed(e.target.value)}
+                    className="font-mono"
+                    required
+                  />
+                </Field>
+              </div>
+
+              <Field>
+                <FieldLabel htmlFor="edit-abs-note">
+                  Observação (opcional)
+                </FieldLabel>
+                <Input
+                  id="edit-abs-note"
+                  value={editNote}
+                  onChange={(e) => setEditNote(e.target.value)}
+                  placeholder="Ex.: Consulta médica, viagem..."
+                />
+              </Field>
+            </FieldGroup>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setEditingAbsence(null)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                disabled={editSubmitting}
+                className="cursor-pointer"
+              >
+                Salvar alterações
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
