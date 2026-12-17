@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { simulateGoal } from "../simulator";
+import {
+  simulateGoal,
+  simulateGoalWithHypotheticals,
+  simulateMultiGoalUniform,
+} from "../simulator";
 import type { GradeVariable, Subject } from "../types";
 
 const baseSubject: Subject = {
@@ -168,6 +172,72 @@ describe("simulateGoal", () => {
     expect(res.ok).toBe(false);
     if (!res.ok) {
       expect(res.error.code).toBe("UNKNOWN_VARIABLE");
+    }
+  });
+
+  it("computes uniform equal-score threshold across multiple pending variables", () => {
+    // 0.3 * P1(=4) + 0.35 * P2 + 0.35 * P3 >= 6.0 => 1.2 + 0.7 * x >= 6.0 => x >= 4.8 / 0.7 = 6.857... => 6.86
+    const formulaSub: Subject = {
+      ...baseSubject,
+      gradingMode: "formula",
+      formula: "0.3 * P1 + 0.35 * P2 + 0.35 * P3",
+    };
+    const res = simulateMultiGoalUniform(formulaSub, [
+      makeVar("P1", 4),
+      makeVar("P2", null),
+      makeVar("P3", null),
+    ]);
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.status === "alcancavel") {
+      expect(res.value.requiredScore).toBe(6.86);
+      expect(res.value.pendingVariables).toEqual(["P2", "P3"]);
+    } else {
+      throw new Error("Expected alcancavel uniform simulation");
+    }
+
+    // Impossible even when maxing all pending vars (maxGrade=5 each -> 1.2 + 3.5 = 4.7 < 6.0)
+    const impossible = simulateMultiGoalUniform(formulaSub, [
+      makeVar("P1", 4),
+      makeVar("P2", null, 1, 5),
+      makeVar("P3", null, 1, 5),
+    ]);
+    expect(impossible.ok).toBe(true);
+    if (impossible.ok) {
+      expect(impossible.value.status).toBe("impossivel");
+    }
+  });
+
+  it("simulates a chosen target variable when fixing other pending variables hypothetically", () => {
+    // 0.4 * P1(=4) + 0.3 * P2(hyp=8) + 0.3 * P3(target) >= 6.0 => 1.6 + 2.4 + 0.3*P3 >= 6.0 => P3 >= 6.67
+    const formulaSub: Subject = {
+      ...baseSubject,
+      gradingMode: "formula",
+      formula: "0.4 * P1 + 0.3 * P2 + 0.3 * P3",
+    };
+    const res = simulateGoalWithHypotheticals(
+      formulaSub,
+      [makeVar("P1", 4), makeVar("P2", null), makeVar("P3", null)],
+      "P3",
+      { P2: 8 },
+    );
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.status === "alcancavel") {
+      expect(res.value.variableName).toBe("P3");
+      expect(res.value.requiredScore).toBe(6.67);
+    } else {
+      throw new Error("Expected alcancavel hypothetical simulation");
+    }
+
+    // Rejects out-of-range hypothetical score (> maxGrade)
+    const invalidHyp = simulateGoalWithHypotheticals(
+      formulaSub,
+      [makeVar("P1", 4), makeVar("P2", null), makeVar("P3", null)],
+      "P3",
+      { P2: 12 },
+    );
+    expect(invalidHyp.ok).toBe(false);
+    if (!invalidHyp.ok) {
+      expect(invalidHyp.error.code).toBe("INVALID_GRADE_VALUE");
     }
   });
 });
