@@ -9,6 +9,7 @@ import { useQuorum } from "@/hooks/use-quorum";
 import { createId, plural } from "@/lib/format";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Dialog,
   DialogContent,
@@ -154,23 +155,25 @@ export function SemesterDialog({
               />
             </Field>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="sem-start">Início das aulas</FieldLabel>
-                <Input
+                <DatePicker
                   id="sem-start"
-                  type="date"
                   value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
+                  onChange={setStartDate}
+                  placeholder="Início"
+                  clearable
                 />
               </Field>
               <Field>
                 <FieldLabel htmlFor="sem-end">Fim das aulas</FieldLabel>
-                <Input
+                <DatePicker
                   id="sem-end"
-                  type="date"
                   value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
+                  onChange={setEndDate}
+                  placeholder="Fim"
+                  clearable
                 />
               </Field>
             </div>

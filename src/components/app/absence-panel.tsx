@@ -27,6 +27,7 @@ import {
 } from "@/components/app/status-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Card,
   CardContent,
@@ -339,15 +340,13 @@ export function AbsencePanel({
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-3">
             <FieldGroup>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[160px_140px_1fr_auto] sm:items-end">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[175px_140px_1fr_auto] sm:items-end">
                 <Field>
                   <FieldLabel htmlFor="abs-date">Data</FieldLabel>
-                  <Input
+                  <DatePicker
                     id="abs-date"
-                    type="date"
                     value={date}
-                    onChange={(e) => handleDateChange(e.target.value)}
-                    required
+                    onChange={handleDateChange}
                   />
                 </Field>
                 <Field>
@@ -515,12 +514,10 @@ export function AbsencePanel({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field>
                   <FieldLabel htmlFor="edit-abs-date">Data</FieldLabel>
-                  <Input
+                  <DatePicker
                     id="edit-abs-date"
-                    type="date"
                     value={editDate}
-                    onChange={(e) => setEditDate(e.target.value)}
-                    required
+                    onChange={setEditDate}
                   />
                 </Field>
                 <Field>

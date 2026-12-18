@@ -10,6 +10,7 @@ import { WEEKDAY_SHORT, formatIsoDateBr, plural } from "@/lib/format";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Dialog,
   DialogContent,
@@ -119,15 +120,14 @@ export function HolidaysDialog({
 
         <form onSubmit={handleAddCustom} className="flex flex-col gap-3">
           <FieldGroup>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[150px_1fr_auto] sm:items-end">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[165px_1fr_auto] sm:items-end">
               <Field>
                 <FieldLabel htmlFor="hol-date">Data</FieldLabel>
-                <Input
+                <DatePicker
                   id="hol-date"
-                  type="date"
                   value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  required
+                  onChange={setDate}
+                  placeholder="Escolher data"
                 />
               </Field>
               <Field>
