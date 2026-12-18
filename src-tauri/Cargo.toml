@@ -1,6 +1,6 @@
 [package]
 name = "quorum"
-version = "0.1.0"
+version = "0.1.1"
 description = "Quorum — Controle de Faltas e Notas Acadêmicas (Local-First)"
 authors = ["Quorum Team"]
 edition = "2021"
